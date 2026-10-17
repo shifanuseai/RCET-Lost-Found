@@ -1,9 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { supabase } from './supabase'
 import './App.css'
 
 type Item = {
-  id: number
+  id: string | number
   name: string
+  description: string
+  photo_url?: string | null
   location: string
   status: 'Lost' | 'Found'
   emoji: string
@@ -12,18 +15,53 @@ type Item = {
 }
 
 function App() {
+  useEffect(() => {
+    async function loadItems() {
+      const { data, error } = await supabase
+        .from('items')
+        .select('*')
+        .order('created_at', { ascending: false })
+
+      if (error) {
+        console.error('Could not load items:', error.message)
+        return
+      }
+
+      if (data) {
+        setItems(
+          data.map(item => ({
+            id: item.id,
+            name: item.title,
+            description: item.description,
+            photo_url: item.photo_url,
+            location: item.location,
+            status: item.status === 'lost' ? 'Lost' : 'Found',
+            emoji: item.status === 'lost' ? '🔎' : '📦',
+            category: item.category,
+            date: new Date(item.created_at).toLocaleDateString(),
+          }))
+        )
+      }
+    }
+
+    loadItems()
+  }, [])
+  const [saving, setSaving] = useState(false)
   const [items, setItems] = useState<Item[]>([
-    { id: 1, name: 'Black Wallet', location: 'College Canteen', status: 'Lost', emoji: '👛', category: 'Accessories', date: 'Today' },
-    { id: 2, name: 'Scientific Calculator', location: 'CSE Lab', status: 'Found', emoji: '🧮', category: 'Electronics', date: 'Yesterday' },
-    { id: 3, name: 'Blue Water Bottle', location: 'Classroom 204', status: 'Found', emoji: '🧴', category: 'Personal items', date: 'Today' },
+    { id: 1, name: 'Black Wallet', description: 'Black wallet with cards inside', location: 'College Canteen', status: 'Lost', emoji: '👛', category: 'Accessories', date: 'Today' },
+    { id: 2, name: 'Scientific Calculator', description: 'Black scientific calculator left behind in the lab', location: 'CSE Lab', status: 'Found', emoji: '🧮', category: 'Electronics', date: 'Yesterday' },
+    { id: 3, name: 'Blue Water Bottle', description: 'Blue reusable water bottle left in the classroom', location: 'Classroom 204', status: 'Found', emoji: '🧴', category: 'Personal items', date: 'Today' },
   ])
 
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('All')
   const [showForm, setShowForm] = useState(false)
   const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
+  const [photo, setPhoto] = useState<File | null>(null)
   const [location, setLocation] = useState('')
   const [status, setStatus] = useState<'Lost' | 'Found'>('Lost')
+  const [category, setCategory] = useState('Electronics')
   const [notice, setNotice] = useState('')
 
   const visibleItems = items.filter(item => {
@@ -35,27 +73,55 @@ function App() {
     return matchesFilter && matchesSearch
   })
 
-  function addItem(event: React.FormEvent<HTMLFormElement>) {
+  async function addItem(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setSaving(true)
+    setNotice('')
+    let photoUrl: string | null = null
 
-    setItems(previous => [
-      {
-        id: Date.now(),
-        name,
+    if (photo) {
+      const filePath = `${crypto.randomUUID()}-${photo.name}`
+    
+      const { error: uploadError } = await supabase.storage
+        .from('item-photos')
+        .upload(filePath, photo)
+    
+      if (uploadError) {
+        setSaving(false)
+        setNotice(`Photo upload failed: ${uploadError.message}`)
+        return
+      }
+    
+      const { data: urlData } = supabase.storage
+        .from('item-photos')
+        .getPublicUrl(filePath)
+    
+      photoUrl = urlData.publicUrl
+    }
+    const { error } = await supabase
+      .from('items')
+      .insert({
+        title: name,
+        description: description,
+        category: category,
+        status: status.toLowerCase(),
         location,
-        status,
-        emoji: status === 'Lost' ? '🔎' : '📦',
-        category: 'Other',
-        date: 'Just now',
-      },
-      ...previous,
-    ])
-
+        photo_url: photoUrl,
+      })
+  
+    setSaving(false)
+  
+    if (error) {
+      setNotice(`Could not save report: ${error.message}`)
+      return
+    }
+  
     setName('')
     setLocation('')
     setShowForm(false)
-    setNotice('Your demo report has been added.')
+    setNotice('Report saved successfully!')
   }
+    
 
   return (
     <div className="app-shell">
@@ -140,6 +206,26 @@ function App() {
                   placeholder="e.g. Black headphones"
                 />
               </label>
+              <label>
+  Description
+  <textarea
+    required
+    value={description}
+    onChange={event => setDescription(event.target.value)}
+    placeholder="Describe the item, its colour, brand, or other details"
+    rows={3}
+  />
+</label>
+<label>
+  Item photo
+  <input
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    onChange={event =>
+      setPhoto(event.target.files?.[0] ?? null)
+    }
+  />
+</label>
 
               <label>
                 Where was it lost or found?
@@ -158,6 +244,20 @@ function App() {
                   <option value="Found">I found this item</option>
                 </select>
               </label>
+              <label>
+  Category
+  <select
+    value={category}
+    onChange={event => setCategory(event.target.value)}
+  >
+    <option value="Electronics">Electronics</option>
+    <option value="Accessories">Accessories</option>
+    <option value="Books">Books</option>
+    <option value="Personal items">Personal items</option>
+    <option value="Clothing">Clothing</option>
+    <option value="Other">Other</option>
+  </select>
+</label>
 
               <button className="post-button" type="submit">Submit report</button>
               <p className="form-note">Demo version: reports are not saved permanently yet.</p>
@@ -208,7 +308,15 @@ function App() {
             {visibleItems.map(item => (
               <article className="item-card" key={item.id}>
                 <div className={`item-visual visual-${item.id % 4}`}>
-                  <span className="item-emoji">{item.emoji}</span>
+                {item.photo_url ? (
+  <img
+    src={item.photo_url}
+    alt={item.name}
+    className="item-photo"
+  />
+) : (
+  <span className="item-emoji">{item.emoji}</span>
+)}
                   <span className={`status-pill ${item.status.toLowerCase()}`}>
                     {item.status}
                   </span>
@@ -217,6 +325,7 @@ function App() {
                 <div className="item-info">
                   <span className="item-category">{item.category}</span>
                   <h3>{item.name}</h3>
+                  <p>{item.description}</p>
                   <p>📍 {item.location}</p>
                   <div className="item-footer">
                     <span>{item.date}</span>
