@@ -63,6 +63,7 @@ function App() {
   const [status, setStatus] = useState<'Lost' | 'Found'>('Lost')
   const [category, setCategory] = useState('Electronics')
   const [notice, setNotice] = useState('')
+  const [selectedItem, setSelectedItem] = useState<Item | null>(null)
 
   const visibleItems = items.filter(item => {
     const matchesFilter = filter === 'All' || item.status === filter
@@ -127,7 +128,7 @@ function App() {
     <div className="app-shell">
       <header className="topbar">
         <a className="brand" href="#" onClick={event => event.preventDefault()}>
-          <span className="brand-icon">⌕</span>
+        <img src="/rcet-logo.png" alt="RCET logo" className="brand-logo" />
           <span>
             RCET <span className="brand-accent">Lost &amp; Found</span>
             <small>CAMPUS COMMUNITY</small>
@@ -330,7 +331,7 @@ function App() {
                   <div className="item-footer">
                     <span>{item.date}</span>
                     <button
-                      onClick={() => setNotice('Claim requests will be added when we connect the database.')}
+                     onClick={() => setSelectedItem(item)}
                     >
                       View details ↗️
                     </button>
@@ -348,11 +349,56 @@ function App() {
             </div>
           )}
         </section>
+        {selectedItem && (
+  <div className="modal-overlay" onClick={() => setSelectedItem(null)}>
+    <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+      <button
+        className="modal-close"
+        onClick={() => setSelectedItem(null)}
+      >
+        ✕
+      </button>
+
+      {selectedItem.photo_url && (
+        <img
+          src={selectedItem.photo_url}
+          alt={selectedItem.name}
+          className="modal-photo"
+        />
+      )}
+
+      <span className={`status ${selectedItem.status.toLowerCase()}`}>
+        {selectedItem.status}
+      </span>
+
+      <h2>{selectedItem.name}</h2>
+      <p>{selectedItem.description || 'No description provided.'}</p>
+      <div className="modal-info-grid">
+  <div className="modal-info-card">
+    <span className="modal-info-icon">📍</span>
+    <div>
+      <span className="modal-info-label">LOCATION</span>
+      <p>{selectedItem.location}</p>
+    </div>
+  </div>
+
+  <div className="modal-info-card">
+    <span className="modal-info-icon">📅</span>
+    <div>
+      <span className="modal-info-label">DATE REPORTED</span>
+      <p>{selectedItem.date}</p>
+    </div>
+  </div>
+</div>
+      <p>Category: {selectedItem.category}</p>
+    </div>
+  </div>
+)}
       </main>
 
       <footer>
         <a className="brand footer-brand" href="#" onClick={event => event.preventDefault()}>
-          <span className="brand-icon">⌕</span>
+        <img src="/rcet-logo.png" alt="RCET logo" className="brand-logo" />
           <span>RCET <span className="brand-accent">Lost &amp; Found</span></span>
         </a>
         <p>Made for the RCET community, with care. 💙</p>
