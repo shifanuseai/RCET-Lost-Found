@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import './App.css'
+import Auth from './Auth'
 
 type Item = {
   id: string | number
@@ -15,6 +16,24 @@ type Item = {
 }
 
 function App() {
+  const [sessionChecked, setSessionChecked] = useState(false)
+const [isLoggedIn, setIsLoggedIn] = useState(false)
+
+useEffect(() => {
+  supabase.auth.getSession().then(({ data }) => {
+    setIsLoggedIn(!!data.session)
+    setSessionChecked(true)
+  })
+
+  const { data: authListener } = supabase.auth.onAuthStateChange(
+    (_event, session) => {
+      setIsLoggedIn(!!session)
+      setSessionChecked(true)
+    },
+  )
+
+  return () => authListener.subscription.unsubscribe()
+}, [])
   useEffect(() => {
     async function loadItems() {
       const { data, error } = await supabase
@@ -124,6 +143,14 @@ function App() {
   }
     
 
+  if (!sessionChecked) {
+    return <div className="app-shell">Loading RCET Lost &amp; Found...</div>
+  }
+  
+  if (!isLoggedIn) {
+    return <Auth onLogin={() => setIsLoggedIn(true)} />
+  }
+  
   return (
     <div className="app-shell">
       <header className="topbar">
