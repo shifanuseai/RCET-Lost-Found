@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import './App.css'
 import Auth from './Auth'
@@ -19,12 +19,15 @@ function App() {
   const [sessionChecked, setSessionChecked] = useState(false)
 const [isLoggedIn, setIsLoggedIn] = useState(false)
 
+ 
 useEffect(() => {
   supabase.auth.getSession().then(({ data }) => {
     setIsLoggedIn(!!data.session)
     setSessionChecked(true)
   })
+}, [])
 
+useEffect(() => {
   const { data: authListener } = supabase.auth.onAuthStateChange(
     (_event, session) => {
       setIsLoggedIn(!!session)
@@ -34,6 +37,7 @@ useEffect(() => {
 
   return () => authListener.subscription.unsubscribe()
 }, [])
+
   useEffect(() => {
     async function loadItems() {
       const { data, error } = await supabase
@@ -65,6 +69,23 @@ useEffect(() => {
 
     loadItems()
   }, [])
+  useEffect(() => {
+    async function loadMyClaims() {
+      const { data, error } = await supabase
+        .from('claims')
+        .select('id, item_id, status, created_at')
+        .order('created_at', { ascending: false })
+  
+      if (error) {
+        console.error('Could not load claims:', error.message)
+        return
+      }
+  
+      setMyClaims(data ?? [])
+    }
+  
+    loadMyClaims()
+  }, [])
   const [saving, setSaving] = useState(false)
   const [items, setItems] = useState<Item[]>([
     { id: 1, name: 'Black Wallet', description: 'Black wallet with cards inside', location: 'College Canteen', status: 'Lost', emoji: '👛', category: 'Accessories', date: 'Today' },
@@ -82,8 +103,84 @@ useEffect(() => {
   const [status, setStatus] = useState<'Lost' | 'Found'>('Lost')
   const [category, setCategory] = useState('Electronics')
   const [notice, setNotice] = useState('')
-  const [selectedItem, setSelectedItem] = useState<Item | null>(null)
+  const [showClaimForm, setShowClaimForm] = useState(false)
+const [claimName, setClaimName] = useState('')
+const [claimContact, setClaimContact] = useState('')
+const [claimProof, setClaimProof] = useState('')
+async function submitClaim() {
+  if (!selectedItem) return
 
+  if (!claimName.trim() || !claimContact.trim() || !claimProof.trim()) {
+    setNotice('Please complete all claim fields.')
+    return
+  }
+
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser()
+    console.log('Claim user:', userData.user?.id, userError)
+  if (userError || !userData.user) {
+    setNotice('Please sign in again before submitting a claim.')
+    return
+  }
+
+  const { error } = await supabase.from('claims').insert({
+    item_id: selectedItem.id,
+    user_id: userData.user.id,
+    claimant_name: claimName.trim(),
+    claimant_contact: claimContact.trim(),
+    proof_description: claimProof.trim(),
+    status: 'pending',
+  })
+
+  if (error) {
+    console.error('Claim submission failed:', error.message)
+    setNotice('Could not submit your claim. Please try again.')
+    return
+  }
+
+  setNotice('Claim submitted successfully!')
+  setClaimName('')
+  setClaimContact('')
+  setClaimProof('')
+  setShowClaimForm(false)
+  setSelectedItem(null)
+}
+  const [selectedItem, setSelectedItem] = useState<Item | null>(null)
+  const [myClaims, setMyClaims] = useState<any[]>([])
+  const [currentPage, setCurrentPage] = useState<'home' | 'claims'>('home')
+  const [showProfileMenu, setShowProfileMenu] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
+  const [darkMode, setDarkMode] = useState(false)
+  const profileButtonRef = useRef<HTMLButtonElement | null>(null)
+const profileMenuRef = useRef<HTMLDivElement | null>(null)
+useEffect(() => {
+  if (!showProfileMenu) return
+
+  const handleOutsideClick = (event: MouseEvent) => {
+    const target = event.target as Node
+
+    if (
+      !profileButtonRef.current?.contains(target) &&
+      !profileMenuRef.current?.contains(target)
+    ) {
+      setShowProfileMenu(false)
+    }
+  }
+
+  const handleEscape = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      setShowProfileMenu(false)
+    }
+  }
+
+  document.addEventListener('mousedown', handleOutsideClick)
+  document.addEventListener('keydown', handleEscape)
+
+  return () => {
+    document.removeEventListener('mousedown', handleOutsideClick)
+    document.removeEventListener('keydown', handleEscape)
+  }
+}, [showProfileMenu])
   const visibleItems = items.filter(item => {
     const matchesFilter = filter === 'All' || item.status === filter
     const matchesSearch = `${item.name} ${item.location} ${item.category}`
@@ -152,8 +249,9 @@ useEffect(() => {
   }
   
   return (
-    <div className="app-shell">
-      <header className="topbar">
+    <div className={`app-shell ${darkMode ? 'dark-mode' : ''}`}>
+      {currentPage === 'home' && (
+  <header className="topbar">
         <a className="brand" href="#" onClick={event => event.preventDefault()}>
         <img src="/rcet-logo.png" alt="RCET logo" className="brand-logo" />
           <span>
@@ -162,13 +260,158 @@ useEffect(() => {
           </span>
         </a>
 
-        <button className="post-button" onClick={() => setShowForm(value => !value)}>
-          {showForm ? 'Close form' : '+ Report an item'}
-        </button>
+        <button
+  className="post-button report-header-button"
+  onClick={() => setShowForm(value => !value)}
+>
+  {showForm ? 'Close form' : '+ Report an item'}
+</button>
+
+<button
+  className="activity-profile"
+  ref={profileButtonRef}
+  aria-label="Account menu"
+  title="Account menu"
+  onClick={() => setShowProfileMenu(value => !value)}
+>
+  
+<svg
+  width="22"
+  height="22"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  strokeWidth="1.8"
+  strokeLinecap="round"
+  strokeLinejoin="round"
+  aria-hidden="true"
+>
+  <circle cx="12" cy="8" r="4" />
+  <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
+</svg>
+
+</button>
+{showProfileMenu && (
+  <div className="profile-menu" ref={profileMenuRef}>
+    <div className="profile-menu-header">
+  <div className="profile-avatar">
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
+    </svg>
+  </div>
+  <div className="profile-account-text">
+    <strong>Your account</strong>
+    <span>RCET Lost &amp; Found</span>
+  </div>
+</div>
+
+    <button
+      onClick={() => {
+        setShowProfileMenu(false)
+        setNotice('')
+        setCurrentPage('claims')
+      }}
+    >
+      My Claims
+    </button>
+
+    <a
+      className="profile-menu-link"
+      href="https://royalcet.ac.in/"
+      target="_blank"
+      rel="noreferrer"
+    >
+      Official RCET Website ↗
+    </a>
+
+    <button
+  onClick={() => {
+    setShowProfileMenu(false)
+    setShowSettings(true)
+  }}
+>
+  Settings
+</button>
+
+
+    <button
+      onClick={async () => {
+        setShowProfileMenu(false)
+        const { error } = await supabase.auth.signOut()
+        if (error) {
+          setNotice('Could not sign out. Please try again.')
+        }
+      }}
+    >
+      Sign out
+    </button>
+  </div>
+)}
+   
+      
       </header>
+      )}
 
       <main>
-        <section className="hero">
+
+{showSettings && (
+  <div className="settings-overlay" onClick={() => setShowSettings(false)}>
+    <section
+      className="settings-panel"
+      onClick={event => event.stopPropagation()}
+    >
+      <div className="settings-heading">
+        <div>
+          <span>YOUR PREFERENCES</span>
+          <h2>Settings</h2>
+        </div>
+        <button
+          className="close-button"
+          onClick={() => setShowSettings(false)}
+          aria-label="Close settings"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div className="settings-option">
+        <div>
+          <strong>Appearance</strong>
+          
+<p>Customize how RCET Lost &amp; Found looks.</p>
+
+<label className="dark-mode-toggle">
+  <span>Dark Mode 🌙</span>
+  <input
+    type="checkbox"
+    checked={darkMode}
+    onChange={event => setDarkMode(event.target.checked)}
+  />
+</label>
+
+        </div>
+      </div>
+
+      <p className="settings-note">
+        More preferences coming soon.
+      </p>
+    </section>
+  </div>
+)}
+
+      {currentPage === 'home' && (
+  <section className="hero">
           <div className="hero-copy">
             <span className="eyebrow">YOUR CAMPUS. YOUR COMMUNITY.</span>
             <h1>Lost something?<br /><span>Let's find it.</span></h1>
@@ -198,8 +441,10 @@ useEffect(() => {
             <div className="floating-tag">✦ Good things find their way back.</div>
           </div>
         </section>
+      )}
 
-        <section className="stats">
+{currentPage === 'home' && (
+  <section className="stats">
           <div>
             <strong>{items.length}</strong>
             <span>Total demo listings</span>
@@ -213,8 +458,66 @@ useEffect(() => {
             <span>Items found</span>
           </div>
         </section>
+)}
+        {currentPage === 'claims' && (
+  <section className="activity-content">
+  <div className="activity-topbar">
+  <button
+    className="activity-back"
+    onClick={() => setCurrentPage('home')}
+  >
+    ← Back to Home
+  </button>
 
-        {showForm && (
+ 
+</div>
+    <div className="activity-heading">
+      <div>
+      <span className="activity-kicker">YOUR ACTIVITY</span>
+        <h2>My Claims</h2>
+        <p>Track the status of items you've tried to claim.</p>
+      </div>
+      <button
+        className="close-button"
+        onClick={() => setCurrentPage('home')}
+      >
+        ✕
+      </button>
+    </div>
+
+    {myClaims.length === 0 ? (
+      <div className="empty-state">
+        <span>📋</span>
+        <h3>No claims yet</h3>
+        <p>Claims you submit will appear here.</p>
+      </div>
+    ) : (
+      <div className="my-claims-list">
+        {myClaims.map(claim => {
+          const item = items.find(
+            item => String(item.id) === String(claim.item_id)
+          )
+
+          return (
+            <article className="activity-card" key={claim.id}>
+              <div>
+                <h3>{item?.name ?? 'Item details unavailable'}</h3>
+                <p>
+                  Submitted {new Date(claim.created_at).toLocaleDateString()}
+                </p>
+              </div>
+              <span className={`claim-status ${claim.status}`}>
+                {claim.status}
+              </span>
+            </article>
+          )
+        })}
+      </div>
+    )}
+  </section>
+)}
+
+{currentPage === 'home' && showForm && (
           <section className="report-panel">
             <div className="section-heading">
               <div>
@@ -416,8 +719,65 @@ useEffect(() => {
       <p>{selectedItem.date}</p>
     </div>
   </div>
-</div>
-      <p>Category: {selectedItem.category}</p>
+  </div>
+
+{selectedItem.status === 'Found' && (
+  <button
+    className="claim-button"
+    onClick={() => setShowClaimForm(true)}
+  >
+    Claim this item →
+  </button>
+)}
+{showClaimForm && (
+  <div className="claim-form">
+    <h3>Claim this item</h3>
+    <p>Tell us how we can verify this item belongs to you.</p>
+
+    <label htmlFor="claim-name">Your name</label>
+    <input
+      id="claim-name"
+      value={claimName}
+      onChange={(e) => setClaimName(e.target.value)}
+      placeholder="Enter your full name"
+      required
+    />
+
+    <label htmlFor="claim-contact">Contact details</label>
+    <input
+      id="claim-contact"
+      value={claimContact}
+      onChange={(e) => setClaimContact(e.target.value)}
+      placeholder="Email or phone number"
+      required
+    />
+
+    <label htmlFor="claim-proof">Proof of ownership</label>
+    <textarea
+      id="claim-proof"
+      value={claimProof}
+      onChange={(e) => setClaimProof(e.target.value)}
+      placeholder="Describe a detail that helps verify it's yours"
+      required
+    />
+
+    <button
+      type="button"
+      onClick={submitClaim}
+    >
+      Continue →
+    </button>
+
+    <button
+      type="button"
+      onClick={() => setShowClaimForm(false)}
+    >
+      Cancel
+    </button>
+  </div>
+)}
+
+<p>Category: {selectedItem.category}</p>
     </div>
   </div>
 )}
@@ -434,5 +794,6 @@ useEffect(() => {
     </div>
   )
 }
+
 
 export default App
