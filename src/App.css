@@ -1,4 +1,4 @@
-/* RCET Lost & Found — clean, modern interface */
+/* RCET Lost & Found â€” clean, modern interface */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root {
@@ -149,28 +149,27 @@ main {
   border-radius: 28px;
   color: white;
 
-  background:
-    radial-gradient(
-      ellipse at 85% 10%,
-      rgba(120, 190, 255, 0.65),
-      transparent 48%
-    ),
-    linear-gradient(
-      135deg,
-      rgba(20, 46, 98, 0.94),
-      rgba(36, 89, 214, 0.88) 55%,
-      rgba(65, 139, 240, 0.92)
-    );
+  
+  
+  background: linear-gradient(
+    135deg,
+    rgba(37, 99, 235, 0.92) 0%,
+    rgba(59, 130, 246, 0.86) 55%,
+    rgba(96, 165, 250, 0.90) 100%
+  );
 
-  border: 1px solid rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+
+  border: 1px solid rgba(255, 255, 255, 0.48);
 
   box-shadow:
-    0 18px 45px rgba(36, 89, 214, 0.2),
+    0 18px 45px rgba(37, 99, 235, 0.20),
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+    inset 0 -1px 0 rgba(255, 255, 255, 0.15);
 
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
+
 }
 .hero::after {
   content: "";
@@ -218,10 +217,12 @@ main {
 
 .hero h2,
 .hero h1 {
+  color: #ffffff;
   margin: 16px 0;
   font-size: clamp(32px, 4.2vw, 49px);
   line-height: 1.1;
   letter-spacing: -1.8px;
+  
 }
 
 .hero h1 span {
@@ -237,7 +238,7 @@ main {
 
 .hero-button {
   margin-top: 12px;
-  color: #17346a;
+  color: #64748b;
   background: white;
   box-shadow: none;
 }
@@ -1182,7 +1183,7 @@ footer > span {
   background: rgba(255, 255, 255, 0.7);
   color: #29436b;
   box-shadow: none;
-  /* My Claims — dedicated page styling */
+  /* My Claims â€” dedicated page styling */
 .my-claims-panel {
   width: min(900px, calc(100% - 32px));
   margin: 40px auto;
@@ -1821,6 +1822,2009 @@ margin-top: 4px;
     height: 40px;
     flex-shrink: 0;
   }
+}
+
+/* Dark Mode: item cards */
+.dark-mode .item-card {
+  background: #182437;
+  color: #e6edf8;
+  border-color: #2d3c53;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+
+.dark-mode .item-info h3 {
+  color: #e6edf8;
+}
+
+.dark-mode .item-info p {
+  color: #b9c7dc;
+}
+
+.dark-mode .item-category {
+  color: #91b7ff;
+}
+
+.dark-mode .item-footer {
+  border-color: #354760;
+}
+
+.dark-mode .item-footer button {
+  color: #91b7ff;
+}
+
+/* Dark Mode: search and filters */
+.dark-mode .search-box {
+  background: #182437;
+  border-color: #354760;
+  color: #e6edf8;
+}
+
+.dark-mode .search-box input {
+  background: transparent;
+  color: #e6edf8;
+}
+
+.dark-mode .search-box input::placeholder {
+  color: #8798b2;
+}
+
+.dark-mode .filters .filter {
+  background: #182437;
+  color: #c7d4e8;
+  border-color: #354760;
+}
+
+.dark-mode .filters .filter:hover {
+  background: #22344d;
+}
+
+.dark-mode .filters .filter.active {
+  background: #2858a0;
+  color: #ffffff;
+  border-color: #3976d9;
+}
+
+/* Dark Mode: report form */
+.dark-mode .report-panel {
+  background: #182437;
+  color: #e6edf8;
+  border-color: #2d3c53;
+}
+
+.dark-mode .report-panel label {
+  color: #d5e0f0;
+}
+
+.dark-mode .report-panel input,
+.dark-mode .report-panel textarea,
+.dark-mode .report-panel select {
+  background: #111c2c;
+  color: #e6edf8;
+  border-color: #354760;
+}
+
+.dark-mode .report-panel input::placeholder,
+.dark-mode .report-panel textarea::placeholder {
+  color: #8798b2;
+}
+
+.dark-mode .report-panel .form-note {
+  color: #a6b5ca;
+}
+
+/* Dark Mode: item details and claim popup */
+.dark-mode .modal-card {
+  background: #182437;
+  color: #e6edf8;
+  border: 1px solid #2d3c53;
+}
+
+.dark-mode .modal-card h2,
+.dark-mode .modal-card h3 {
+  color: #e6edf8;
+}
+
+.dark-mode .modal-card p {
+  color: #b9c7dc;
+}
+
+.dark-mode .modal-info-card {
+  background: #111c2c;
+  border-color: #354760;
+}
+
+.dark-mode .modal-info-label {
+  color: #91b7ff;
+}
+
+.dark-mode .claim-form {
+  background: #111c2c;
+  border-color: #354760;
+}
+
+.dark-mode .claim-form label {
+  color: #d5e0f0;
+}
+
+.dark-mode .claim-form input,
+.dark-mode .claim-form textarea {
+  background: #182437;
+  color: #e6edf8;
+  border-color: #354760;
+}
+
+.dark-mode .claim-form input::placeholder,
+.dark-mode .claim-form textarea::placeholder {
+  color: #8798b2;
+}
+
+/* Dark Mode: My Claims page */
+.dark-mode .activity-content {
+  color: #e6edf8;
+}
+
+.dark-mode .activity-heading {
+  background: #182437;
+  border-color: #2d3c53;
+}
+
+.dark-mode .activity-heading h2,
+.dark-mode .activity-card h3 {
+  color: #e6edf8;
+}
+
+.dark-mode .activity-heading p,
+.dark-mode .activity-card p {
+  color: #b9c7dc;
+}
+
+.dark-mode .activity-card {
+  background: #182437;
+  border-color: #2d3c53;
+  color: #e6edf8;
+}
+
+.dark-mode .activity-back {
+  background: #182437;
+  color: #91b7ff;
+  border-color: #354760;
+}
+
+.dark-mode .empty-state {
+  background: #182437;
+  color: #e6edf8;
+  border-color: #2d3c53;
+}
+
+.dark-mode .empty-state p {
+  color: #b9c7dc;
+}
+
+/* Dark Mode: footer */
+.dark-mode footer {
+  background: #101827;
+  color: #b9c7dc;
+  border-top: 1px solid #2d3c53;
+}
+
+.dark-mode footer p,
+.dark-mode footer > span {
+  color: #9eafc7;
+}
+
+.dark-mode footer .brand {
+  color: #e6edf8;
+}
+
+.dark-mode footer .brand-accent {
+  color: #91b7ff;
+}
+
+/* Dark Mode: notifications */
+.dark-mode .notice {
+  background: #182f29;
+  color: #c8f7df;
+  border: 1px solid #28634d;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.dark-mode .notice button {
+  color: #9de8c2;
+}
+
+.dark-mode .empty-state {
+  color: #e6edf8;
+}
+
+.dark-mode .empty-state h3 {
+  color: #e6edf8;
+}
+
+.dark-mode .empty-state p {
+  color: #b9c7dc;
+}
+
+/* Dark Mode: profile menu */
+.dark-mode .profile-menu {
+  background: #182437;
+  color: #e6edf8;
+  border-color: #2d3c53;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+}
+
+.dark-mode .profile-menu-header {
+  border-bottom-color: #354760;
+}
+
+.dark-mode .profile-account-text strong {
+  color: #e6edf8;
+}
+
+.dark-mode .profile-account-text span {
+  color: #b9c7dc;
+}
+
+.dark-mode .profile-menu button {
+  color: #e6edf8;
+}
+
+.dark-mode .profile-menu button:hover {
+  background: #22344d;
+}
+
+.dark-mode .profile-menu .profile-menu-link {
+  color: #91b7ff;
+}
+
+.dark-mode .profile-menu .profile-menu-link:hover {
+  background: #22344d;
+}
+
+.dark-mode .profile-avatar {
+  background: #263d5e;
+  color: #a9c9ff;
+}
+
+/* Dark Mode: settings panel */
+.dark-mode .settings-panel {
+  background: #182437;
+  color: #e6edf8;
+  border-color: #2d3c53;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+}
+
+.dark-mode .settings-heading h2 {
+  color: #e6edf8;
+}
+
+.dark-mode .settings-heading span {
+  color: #91b7ff;
+}
+
+.dark-mode .settings-option {
+  background: #111c2c;
+  border-color: #354760;
+}
+
+.dark-mode .settings-option strong {
+  color: #e6edf8;
+}
+
+.dark-mode .settings-option p,
+.dark-mode .settings-note {
+  color: #b9c7dc;
+}
+
+.dark-mode .dark-mode-toggle {
+  color: #e6edf8;
+  border-top-color: #354760;
+}
+
+/* Dark Mode: secondary buttons */
+.dark-mode .close-button,
+.dark-mode .activity-back {
+  background: #22344d;
+  color: #dce8fb;
+  border-color: #354760;
+}
+
+.dark-mode .close-button:hover,
+.dark-mode .activity-back:hover {
+  background: #2b4260;
+}
+
+.dark-mode .modal-close {
+  background: #22344d;
+  color: #e6edf8;
+  border-color: #354760;
+}
+
+.dark-mode button:focus-visible,
+.dark-mode a:focus-visible {
+  outline: 2px solid #91b7ff;
+  outline-offset: 3px;
+}
+
+/* Dark Mode: form button interactions */
+.dark-mode .report-panel button,
+.dark-mode .claim-form button {
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.dark-mode .report-panel button:disabled,
+.dark-mode .claim-form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dark-mode .claim-form button:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.dark-mode .report-panel input:focus,
+.dark-mode .report-panel textarea:focus,
+.dark-mode .report-panel select:focus,
+.dark-mode .claim-form input:focus,
+.dark-mode .claim-form textarea:focus {
+  outline: 2px solid #6da0ff;
+  outline-offset: 2px;
+}
+
+/* Dark Mode: item status badges */
+.dark-mode .status-pill.lost {
+  background: #48252c;
+  color: #ffb4bd;
+  border: 1px solid #773944;
+}
+
+.dark-mode .status-pill.found {
+  background: #173d32;
+  color: #9de8c2;
+  border: 1px solid #28634d;
+}
+
+.dark-mode .claim-status.pending {
+  background: #493719;
+  color: #ffd58a;
+  border: 1px solid #785a26;
+}
+
+.dark-mode .claim-status.approved {
+  background: #173d32;
+  color: #9de8c2;
+  border: 1px solid #28634d;
+}
+
+.dark-mode .claim-status.rejected {
+  background: #48252c;
+  color: #ffb4bd;
+  border: 1px solid #773944;
+}
+
+/* Dark Mode: popup overlays */
+.dark-mode .modal-overlay {
+  background: rgba(3, 8, 18, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.dark-mode .settings-overlay {
+  background: rgba(3, 8, 18, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.dark-mode .modal-card,
+.dark-mode .settings-panel {
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(145, 183, 255, 0.05);
+}
+
+/* Dark Mode: premium stats cards */
+.dark-mode .stats > div {
+  background: linear-gradient(145deg, #1c2b42, #152237);
+  border: 1px solid #354b69;
+  border-radius: 20px;
+  color: #e6edf8;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.dark-mode .stats > div strong {
+  color: #8db5ff;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.dark-mode .stats > div span {
+  color: #c2cee0;
+  opacity: 1;
+}
+
+.dark-mode .stats > div:hover {
+  background: linear-gradient(145deg, #243954, #1a2b43);
+  border-color: #4b6890;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+}
+
+/* Dark Mode: fix item card surfaces and photo areas */
+.dark-mode .item-card {
+  background: linear-gradient(180deg, #1b2a40 0%, #142136 100%);
+  border: 1px solid #354963;
+  color: #e6edf8;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+  overflow: hidden;
+}
+
+.dark-mode .item-visual {
+  background: linear-gradient(145deg, #243650, #19283e);
+}
+
+.dark-mode .item-visual:not(:has(.item-photo)) {
+  background: linear-gradient(145deg, #243650, #19283e);
+}
+
+.dark-mode .item-photo {
+  background: #19283e;
+}
+
+.dark-mode .item-info {
+  background: transparent;
+  color: #e6edf8;
+}
+
+.dark-mode .item-info h3 {
+  color: #f0f5ff;
+}
+
+.dark-mode .item-info p {
+  color: #bdcbe0;
+}
+
+.dark-mode .item-category {
+  color: #91b7ff;
+}
+
+.dark-mode .item-footer {
+  border-top-color: #354963;
+}
+
+.dark-mode .item-footer span {
+  color: #94a8c4;
+}
+
+.dark-mode .item-footer button {
+  color: #91b7ff;
+}
+
+.dark-mode .status-pill.lost {
+  background: #48252c;
+  color: #ffb4bd;
+  border: 1px solid #773944;
+}
+
+.dark-mode .status-pill.found {
+  background: #173d32;
+  color: #9de8c2;
+  border: 1px solid #28634d;
+}
+
+/* Dark Mode: matching navy-blue search bar */
+.dark-mode .search-box {
+  background: #18283e !important;
+  border: 1px solid #304765 !important;
+  color: #e6edf8;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.dark-mode .search-box input {
+  background: transparent !important;
+  color: #e6edf8 !important;
+}
+
+.dark-mode .search-box input::placeholder {
+  color: #91a6c3 !important;
+}
+
+.dark-mode .search-box > span {
+  color: #8db5ff;
+}
+
+.dark-mode .search-box:focus-within {
+  border-color: #5b8bd4 !important;
+  box-shadow: 0 0 0 3px rgba(91, 139, 212, 0.16);
+}
+
+/* Dark Mode: navy filter buttons */
+.dark-mode .filters .filter {
+  background: #18283e !important;
+  color: #c3d2e8 !important;
+  border: 1px solid #304765 !important;
+  border-radius: 12px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.dark-mode .filters .filter:hover {
+  background: #223650 !important;
+  border-color: #49678e !important;
+}
+
+.dark-mode .filters .filter.active {
+  background: #2858a0 !important;
+  color: #ffffff !important;
+  border-color: #4d82d1 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+/* Dark Mode: matching navy report form */
+.dark-mode .report-panel {
+  background: linear-gradient(180deg, #1b2a40 0%, #152237 100%) !important;
+  color: #e6edf8;
+  border: 1px solid #304765 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+
+.dark-mode .report-panel label {
+  color: #d5e0f0 !important;
+}
+
+.dark-mode .report-panel input,
+.dark-mode .report-panel textarea,
+.dark-mode .report-panel select {
+  background: #111e31 !important;
+  color: #e6edf8 !important;
+  border: 1px solid #304765 !important;
+}
+
+.dark-mode .report-panel input::placeholder,
+.dark-mode .report-panel textarea::placeholder {
+  color: #91a6c3 !important;
+}
+
+.dark-mode .report-panel input:focus,
+.dark-mode .report-panel textarea:focus,
+.dark-mode .report-panel select:focus {
+  border-color: #5b8bd4 !important;
+  box-shadow: 0 0 0 3px rgba(91, 139, 212, 0.16);
+}
+
+.dark-mode .report-panel .form-note {
+  color: #91a6c3 !important;
+}
+
+/* Dark Mode: premium navy claim modal */
+.dark-mode .claim-modal,
+.dark-mode .claim-panel {
+  background: linear-gradient(180deg, #1b2a40 0%, #152237 100%) !important;
+  color: #e6edf8 !important;
+  border: 1px solid #304765 !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.dark-mode .claim-modal h2,
+.dark-mode .claim-panel h2,
+.dark-mode .claim-modal h3,
+.dark-mode .claim-panel h3 {
+  color: #edf3ff !important;
+}
+
+.dark-mode .claim-modal p,
+.dark-mode .claim-panel p {
+  color: #b8c7dc !important;
+}
+
+.dark-mode .claim-modal input,
+.dark-mode .claim-modal textarea,
+.dark-mode .claim-modal select,
+.dark-mode .claim-panel input,
+.dark-mode .claim-panel textarea,
+.dark-mode .claim-panel select {
+  background: #111e31 !important;
+  color: #e6edf8 !important;
+  border: 1px solid #304765 !important;
+}
+
+.dark-mode .claim-modal input::placeholder,
+.dark-mode .claim-modal textarea::placeholder,
+.dark-mode .claim-panel input::placeholder,
+.dark-mode .claim-panel textarea::placeholder {
+  color: #91a6c3 !important;
+}
+
+.dark-mode .claim-modal label,
+.dark-mode .claim-panel label {
+  color: #d5e0f0 !important;
+}
+
+/* Dark Mode: premium My Claims page */
+.dark-mode .my-claims,
+.dark-mode .claims-page {
+  color: #e6edf8;
+}
+
+.dark-mode .my-claims h1,
+.dark-mode .my-claims h2,
+.dark-mode .claims-page h1,
+.dark-mode .claims-page h2 {
+  color: #edf3ff !important;
+}
+
+.dark-mode .claim-card,
+.dark-mode .my-claim-card,
+.dark-mode .claims-page .item-card {
+  background: linear-gradient(180deg, #1b2a40 0%, #152237 100%) !important;
+  color: #e6edf8 !important;
+  border: 1px solid #304765 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.dark-mode .claim-card p,
+.dark-mode .my-claim-card p,
+.dark-mode .claims-page .item-card p {
+  color: #b8c7dc !important;
+}
+
+.dark-mode .claim-status {
+  background: #223650 !important;
+  color: #91b7ff !important;
+  border: 1px solid #304765;
+  border-radius: 8px;
+}
+
+.dark-mode .claims-empty {
+  color: #91a6c3 !important;
+}
+
+/* Floating objects for the Liquid Glass hero */
+
+.hero-art {
+  position: relative;
+  flex: 0 0 300px;
+  min-height: 300px;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  margin-right: 40px;
+  transform: translateX(-35px);
+}
+
+
+.art-circle {
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(255, 255, 255, 0.42),
+    rgba(255, 255, 255, 0.06) 65%,
+    transparent 72%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 0 35px rgba(255, 255, 255, 0.12);
+  z-index: -1;
+}
+
+.floating-object {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 90px;
+  height: 90px;
+  font-size: 54px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 26px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.48),
+    rgba(255, 255, 255, 0.16)
+  );
+  box-shadow:
+    0 18px 35px rgba(15, 35, 90, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: item-float 4s ease-in-out infinite;
+}
+
+.floating-keys {
+  top: 8%;
+  right: 12%;
+  transform: rotate(10deg);
+}
+
+.floating-backpack {
+  top: 32%;
+  left: 4%;
+  animation-delay: -1s;
+}
+
+.floating-headphones {
+  right: 4%;
+  bottom: 18%;
+  animation-delay: -2s;
+}
+
+.floating-phone {
+  left: 20%;
+  bottom: 2%;
+  transform: rotate(-12deg);
+  animation-delay: -3s;
+}
+
+.floating-tag {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 100%;
+  padding: 11px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  font-size: 12px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 8px 20px rgba(15, 35, 90, 0.12);
+}
+
+@keyframes item-float {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -12px;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero-art {
+    flex-basis: auto;
+    width: 100%;
+    min-height: 250px;
+    margin-top: 12px;
+  }
+
+  .art-circle {
+    width: 190px;
+    height: 190px;
+  }
+
+  .floating-object {
+    width: 72px;
+    height: 72px;
+    font-size: 42px;
+    border-radius: 22px;
+  }
+
+  .floating-tag {
+    bottom: -4px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-object {
+    animation: none;
+  }
+}
+
+/* Final consolidated Liquid Glass hero layout
+   Replaces the earlier experimental hero overrides. */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 360px !important;
+  margin-top: 24px;
+  padding: 36px 38px !important;
+  border-radius: 28px;
+  overflow: visible !important;
+  isolation: isolate;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  width: calc(100% - 230px);
+  max-width: 610px;
+  min-width: 0;
+}
+
+.hero-copy h1 {
+  color: #ffffff;
+  font-size: clamp(30px, 3.2vw, 46px) !important;
+  line-height: 1.12;
+}
+
+.hero-copy p {
+  max-width: 440px;
+  line-height: 1.65;
+}
+
+/* The art cluster sits over the card's right edge, rather than below the copy. */
+.hero-art {
+  position: absolute;
+  display: block !important;
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex: none;
+  width: 235px;
+  height: 285px;
+  min-height: 285px;
+  margin: 0;
+  z-index: 3;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+.art-circle {
+  position: absolute;
+  inset: auto;
+  top: 42px;
+  left: 8px;
+  width: 195px;
+  height: 195px;
+}
+
+.floating-object {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  font-size: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 23px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.50),
+    rgba(255, 255, 255, 0.17)
+  );
+  box-shadow:
+    0 16px 30px rgba(15, 35, 90, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  animation: item-float 4s ease-in-out infinite;
+}
+
+/* Place each glass tile so the card's right edge visually cuts through it. */
+.floating-keys {
+  top: 0;
+  right: -10px;
+  left: auto;
+  transform: rotate(10deg);
+}
+
+.floating-backpack {
+  top: 30%;
+  right: -10px;
+  left: auto;
+  animation-delay: -1s;
+}
+
+.floating-headphones {
+  right: -10px;
+  bottom: 18%;
+  left: auto;
+  animation-delay: -2s;
+}
+
+.floating-phone {
+  right: 42px;
+  bottom: 0;
+  left: auto;
+  transform: rotate(-12deg);
+  animation-delay: -3s;
+}
+
+.floating-tag {
+  position: absolute;
+  right: -7px;
+  bottom: -13px;
+  left: auto;
+  transform: none;
+  width: max-content;
+  max-width: 190px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  z-index: 4;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 8px 20px rgba(15, 35, 90, 0.14);
+}
+
+@media (max-width: 760px) {
+  /* Keep the objects on the right edge, even in the narrow preview/mobile layout. */
+  .hero {
+    flex-direction: row !important;
+    align-items: flex-start;
+    gap: 0;
+    min-height: 0 !important;
+    padding: 30px 24px 34px !important;
+    margin-top: 18px;
+    border-radius: 24px;
+  }
+
+  .hero-copy {
+    flex: 1 1 auto;
+    width: calc(100% - 135px);
+    max-width: calc(100% - 135px);
+    min-width: 0;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(27px, 7vw, 35px) !important;
+    line-height: 1.1;
+    letter-spacing: -1.2px;
+    overflow-wrap: normal;
+  }
+
+  .hero-copy p {
+    max-width: 100%;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .hero-art {
+    display: block !important;
+    top: 54%;
+    right: -15px;
+    transform: translateY(-50%);
+    width: 165px;
+    height: 235px;
+    min-height: 235px;
+    margin: 0;
+  }
+
+  .art-circle {
+    top: 35px;
+    left: 0;
+    width: 158px;
+    height: 158px;
+  }
+
+  .floating-object {
+    width: 64px;
+    height: 64px;
+    font-size: 37px;
+    border-radius: 20px;
+  }
+
+  .floating-keys,
+  .floating-backpack,
+  .floating-headphones {
+    right: -8px;
+    left: auto;
+  }
+
+  .floating-keys {
+    top: 0;
+  }
+
+  .floating-backpack {
+    top: 31%;
+  }
+
+  .floating-headphones {
+    bottom: 18%;
+  }
+
+  .floating-phone {
+    right: 28px;
+    bottom: 0;
+  }
+
+  .floating-tag {
+    right: -8px;
+    bottom: -12px;
+    max-width: 155px;
+    padding: 8px 10px;
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 390px) {
+  .hero {
+    padding-right: 18px !important;
+    padding-left: 18px !important;
+  }
+
+  .hero-copy {
+    width: calc(100% - 122px);
+    max-width: calc(100% - 122px);
+  }
+
+  .hero-copy h1 {
+    font-size: 26px !important;
+  }
+
+  .hero-art {
+    right: -12px;
+    width: 150px;
+  }
+
+  .floating-object {
+    width: 58px;
+    height: 58px;
+    font-size: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-object {
+    animation: none;
+  }
+}
+
+/* Keep floating text inside the hero card */
+.floating-tag {
+  bottom: 12px !important;
+  left: 0 !important;
+  transform: none !important;
+  width: max-content;
+  max-width: 190px;
+  box-sizing: border-box;
+  white-space: normal;
+  text-align: center;
+  z-index: 4;
+}
+
+/* Fix horizontal overflow across the page */
+html,
+body,
+#root,
+.app-shell {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+main {
+  width: min(1120px, calc(100% - 40px));
+  max-width: 100%;
+}
+
+.hero {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Keep the hero artwork on the right */
+.hero-art {
+  position: absolute;
+  right: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 200px;
+  min-height: 250px;
+  z-index: 3;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  max-width: calc(100% - 150px);
+  min-width: 0;
+}
+
+/* Responsive layout */
+@media (max-width: 760px) {
+  header.topbar {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 7px;
+    font-size: 14px;
+  }
+
+  .brand-logo {
+    width: 38px !important;
+    height: 38px !important;
+    flex: 0 0 38px;
+  }
+
+  .hero {
+    min-height: 310px !important;
+    padding: 28px 20px !important;
+    gap: 0;
+  }
+
+  .hero-copy {
+    max-width: calc(100% - 65px);
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(26px, 7vw, 35px);
+    letter-spacing: -1px;
+  }
+
+  .hero-copy p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .hero-art {
+    display: block !important;
+    right: -10px;
+    width: 145px;
+    min-height: 205px;
+  }
+
+  .art-circle {
+    width: 125px;
+    height: 125px;
+    inset: auto;
+    top: 35px;
+    right: 5px;
+  }
+
+  .floating-object {
+    width: 52px;
+    height: 52px;
+    font-size: 29px;
+    border-radius: 16px;
+  }
+
+  .floating-tag {
+    left: auto !important;
+    right: 4px;
+    bottom: 8px !important;
+    max-width: 135px;
+    font-size: 9px;
+    padding: 8px;
+    white-space: normal;
+    transform: none !important;
+  }
+}
+
+/* Remove the floating tagline for a cleaner hero */
+.floating-tag {
+  display: none !important;
+}
+
+/* Premium hero object composition */
+
+.hero-art {
+  position: absolute;
+  top: 50%;
+  right: -20px;
+  transform: translateY(-50%);
+  width: min(380px, 48%);
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hero-object-composition {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 760px) {
+  .hero-art {
+    width: 46%;
+    right: -20px;
+  }
+}
+
+.hero-object-composition {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Keep the halo inside while allowing objects to overlap the edge */
+.hero {
+  overflow: visible !important;
+}
+
+.hero-art {
+  right: -25px !important;
+  width: min(380px, 48%) !important;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hero-object-composition {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 760px) {
+  .hero-art {
+    right: -8px !important;
+    width: 46% !important;
+  }
+}
+
+/* Final hero artwork layout */
+.hero {
+  position: relative;
+  overflow: hidden !important;
+  min-height: 370px !important;
+}
+
+.hero-art {
+  position: absolute !important;
+  top: 50% !important;
+  right: -2px !important;
+  transform: translateY(-50%) !important;
+  width: min(360px, 75vw) !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  display: block !important;
+  flex: none !important;
+  margin: 0 !important;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hero-object-composition {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  object-fit: contain;
+}
+
+
+.hero-copy {
+  max-width: 68% !important;
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    min-height: 370px !important;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(27px, 7vw, 34px) !important;
+  }
+
+  .hero-copy p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+}
+
+/* Liquid Glass: search and category filters */
+.search-box {
+  background: rgba(255, 255, 255, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 16px !important;
+  box-shadow:
+    0 8px 24px rgba(36, 89, 214, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-box:focus-within {
+  border-color: rgba(75, 137, 235, 0.65) !important;
+  box-shadow:
+    0 0 0 4px rgba(36, 89, 214, 0.08),
+    0 8px 24px rgba(36, 89, 214, 0.08);
+}
+
+.search-box input {
+  background: transparent !important;
+}
+
+.filters .filter {
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.58) !important;
+  color: #64748b !important;
+  box-shadow: 0 4px 12px rgba(36, 89, 214, 0.04);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.filters .filter:hover {
+  border-color: rgba(75, 137, 235, 0.45) !important;
+  background: rgba(232, 241, 255, 0.85) !important;
+  transform: translateY(-2px);
+}
+
+.filters .filter.active {
+  border-color: rgba(255, 255, 255, 0.65) !important;
+  background: linear-gradient(
+    135deg,
+    #3478ed,
+    #5b9bff
+  ) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 6px 16px rgba(36, 89, 214, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* Liquid Glass: recent item cards */
+.item-card {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  border-radius: 24px !important;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.76),
+    rgba(232, 241, 255, 0.42)
+  ) !important;
+  box-shadow:
+    0 10px 28px rgba(36, 72, 130, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.item-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(103, 157, 245, 0.6) !important;
+  box-shadow:
+    0 18px 38px rgba(36, 89, 214, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.item-visual {
+  overflow: hidden;
+  border-radius: 22px 22px 0 0;
+}
+
+.item-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10px;
+}
+
+.item-info {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.28),
+    rgba(232, 241, 255, 0.14)
+  ) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.item-info h3 {
+  color: #172b4d;
+  letter-spacing: -0.35px;
+}
+
+.item-footer {
+  border-top-color: rgba(120, 145, 180, 0.2) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-card {
+    transition: none;
+  }
+
+  .item-card:hover {
+    transform: none;
+  }
+}
+
+/* Liquid Glass: Report an Item form */
+.report-panel {
+  padding: 30px !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 24px !important;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78),
+    rgba(232, 241, 255, 0.48)
+  ) !important;
+  box-shadow:
+    0 12px 32px rgba(36, 72, 130, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+}
+
+.report-panel input,
+.report-panel textarea,
+.report-panel select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px !important;
+  border: 1px solid rgba(148, 170, 205, 0.32) !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.76) !important;
+  color: #172b4d !important;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.report-panel input:focus,
+.report-panel textarea:focus,
+.report-panel select:focus {
+  outline: none;
+  border-color: #76a5f5 !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+}
+
+.report-panel textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.report-panel label {
+  color: #344765;
+  line-height: 1.5;
+}
+
+.report-panel .post-button {
+  border-radius: 12px;
+  box-shadow:
+    0 8px 18px rgba(36, 89, 214, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.report-panel .post-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(36, 89, 214, 0.24);
+}
+
+@media (max-width: 600px) {
+  .report-panel {
+    padding: 20px !important;
+    border-radius: 20px !important;
+  }
+}
+
+/* Liquid Glass: item details popup */
+.modal-overlay {
+  background: rgba(20, 35, 65, 0.38) !important;
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+}
+
+.modal-card {
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  border-radius: 28px !important;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.92),
+    rgba(230, 240, 255, 0.84)
+  ) !important;
+  box-shadow:
+    0 28px 80px rgba(20, 46, 98, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+}
+
+.modal-card h2 {
+  color: #172b4d !important;
+  letter-spacing: -0.8px;
+}
+
+.modal-card p {
+  color: #586982 !important;
+  line-height: 1.7;
+}
+
+.modal-info-card {
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 16px !important;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.8),
+    rgba(220, 235, 255, 0.48)
+  ) !important;
+  box-shadow:
+    0 6px 18px rgba(36, 89, 214, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.modal-close {
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  background: rgba(255, 255, 255, 0.7) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.modal-close:hover {
+  background: #ffffff !important;
+  transform: rotate(4deg);
+}
+
+/* Liquid Glass: profile dropdown */
+.profile-menu {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  border-radius: 20px !important;
+  box-shadow:
+    0 20px 50px rgba(25, 55, 100, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+}
+
+.profile-menu-header {
+  border-bottom-color: rgba(120, 145, 180, 0.18) !important;
+}
+
+.profile-menu button,
+.profile-menu-link {
+  border-radius: 12px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.profile-menu button:hover,
+.profile-menu-link:hover {
+  background: rgba(219, 234, 254, 0.7) !important;
+}
+
+/* Liquid Glass: Settings popup */
+.settings-overlay {
+  background: rgba(20, 35, 65, 0.35) !important;
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+}
+
+.settings-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.92),
+    rgba(232, 241, 255, 0.82)
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 26px !important;
+  box-shadow:
+    0 28px 80px rgba(20, 46, 98, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+}
+
+.settings-option {
+  background: rgba(255, 255, 255, 0.52) !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+  border-radius: 16px;
+}
+
+.settings-heading h2 {
+  color: #172b4d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-menu button,
+  .profile-menu-link {
+    transition: none;
+  }
+}
+
+/* Clearer Liquid Glass: profile menu */
+.profile-menu {
+  background: rgba(250, 252, 255, 0.97) !important;
+  border: 1px solid rgba(205, 218, 237, 0.9) !important;
+  box-shadow:
+    0 18px 45px rgba(24, 46, 80, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  backdrop-filter: blur(32px) saturate(140%);
+  -webkit-backdrop-filter: blur(32px) saturate(140%);
+}
+
+.profile-menu-header {
+  border-bottom-color: #e2e8f0 !important;
+}
+
+.profile-menu button,
+.profile-menu-link {
+  color: #243b5a;
+}
+
+.profile-menu button:hover,
+.profile-menu-link:hover {
+  background: #eaf1fb !important;
+}
+
+/* Clearer Liquid Glass: Settings panel */
+.settings-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.99),
+    rgba(246, 249, 255, 0.98)
+  ) !important;
+  border: 1px solid #e0e7f0 !important;
+  box-shadow:
+    0 24px 70px rgba(25, 55, 100, 0.2),
+    inset 0 1px 0 #ffffff;
+}
+
+.settings-option {
+  background: #f2f6fc !important;
+  border-color: #e0e7f0 !important;
+}
+
+/* Preserve readability in dark mode */
+.dark-mode .profile-menu {
+  background: #1b2638 !important;
+  border-color: #3b4b63 !important;
+  color: #e6edf8;
+}
+
+.dark-mode .profile-menu-header {
+  border-bottom-color: #3b4b63 !important;
+}
+
+.dark-mode .profile-menu button,
+.dark-mode .profile-menu-link {
+  color: #e6edf8;
+}
+
+.dark-mode .profile-menu button:hover,
+.dark-mode .profile-menu-link:hover {
+  background: #293a52 !important;
+}
+
+.dark-mode .settings-panel {
+  background: #1b2638 !important;
+  border-color: #3b4b63 !important;
+  color: #e6edf8;
+}
+
+.dark-mode .settings-option {
+  background: #111c2c !important;
+  border-color: #3b4b63 !important;
+}
+
+.dark-mode .settings-heading h2,
+.dark-mode .settings-option strong {
+  color: #e6edf8 !important;
+}
+
+/* True Frosted Glass — Profile Menu */
+.profile-menu {
+  background: rgba(239, 246, 255, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow:
+    0 20px 50px rgba(28, 49, 82, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+}
+
+.profile-menu-header {
+  border-bottom-color: rgba(130, 150, 180, 0.22) !important;
+}
+
+.profile-menu button:hover,
+.profile-menu-link:hover {
+  background: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* True Frosted Glass — Settings */
+.settings-overlay {
+  background: rgba(20, 35, 65, 0.2) !important;
+  backdrop-filter: blur(10px) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
+}
+
+.settings-panel {
+  background: rgba(239, 246, 255, 0.82) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow:
+    0 26px 70px rgba(25, 55, 100, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.4) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+}
+
+.settings-option {
+  background: rgba(255, 255, 255, 0.48) !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Keep dark mode readable */
+.dark-mode .profile-menu {
+  background: rgba(25, 37, 56, 0.88) !important;
+  border-color: rgba(150, 175, 210, 0.22) !important;
+  backdrop-filter: blur(24px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
+}
+
+.dark-mode .settings-panel {
+  background: rgba(25, 37, 56, 0.9) !important;
+  border-color: rgba(150, 175, 210, 0.22) !important;
+  backdrop-filter: blur(28px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(150%) !important;
+}
+
+/* Strong Liquid Glass blur — Profile dropdown */
+.profile-menu {
+  background: rgba(230, 240, 255, 0.42) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(32px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(180%) !important;
+  box-shadow:
+    0 20px 50px rgba(25, 45, 80, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Strong Liquid Glass blur — Settings backdrop */
+.settings-overlay {
+  background: rgba(18, 35, 65, 0.18) !important;
+  backdrop-filter: blur(14px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+}
+
+/* Frosted Settings panel */
+.settings-panel {
+  background: rgba(235, 243, 255, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(36px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(185%) !important;
+  box-shadow:
+    0 28px 80px rgba(20, 46, 98, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+/* Keep text and controls readable */
+.profile-menu-header {
+  border-bottom-color: rgba(110, 135, 170, 0.22) !important;
+}
+
+.settings-option {
+  background: rgba(255, 255, 255, 0.48) !important;
+  border-color: rgba(255, 255, 255, 0.75) !important;
+}
+
+/* Maintain glass appearance in dark mode */
+.dark-mode .profile-menu {
+  background: rgba(24, 37, 57, 0.58) !important;
+  border-color: rgba(180, 200, 230, 0.22) !important;
+  backdrop-filter: blur(32px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(160%) !important;
+}
+
+.dark-mode .settings-panel {
+  background: rgba(24, 37, 57, 0.68) !important;
+  border-color: rgba(180, 200, 230, 0.22) !important;
+  backdrop-filter: blur(36px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(160%) !important;
+}
+
+/* Blur the page behind the profile dropdown */
+body:has(.profile-menu)::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(20, 35, 60, 0.12);
+  backdrop-filter: blur(8px) saturate(125%);
+  -webkit-backdrop-filter: blur(8px) saturate(125%);
+  pointer-events: none;
+}
+
+/* Keep the dropdown and profile button sharp */
+.topbar:has(.profile-menu) > .brand,
+.topbar:has(.profile-menu) > .report-header-button {
+  filter: blur(4px);
+}
+
+.profile-menu {
+  position: absolute;
+  z-index: 10002;
+}
+
+/* Blur behind the Settings popup too */
+.settings-overlay {
+  background: rgba(20, 35, 60, 0.18) !important;
+  backdrop-filter: blur(10px) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
+}
+
+.settings-panel {
+  position: relative;
+  z-index: 1;
+}
+
+/* More opaque frosted-glass profile dropdown */
+.profile-menu {
+  background: rgba(240, 246, 255, 0.90) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+  box-shadow:
+    0 20px 50px rgba(25, 45, 80, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Dark mode */
+.dark-mode .profile-menu {
+  background: rgba(25, 37, 56, 0.92) !important;
+  border-color: rgba(180, 200, 230, 0.25) !important;
+  backdrop-filter: blur(28px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(150%) !important;
+}
+
+/* Dark Mode: improve item card readability */
+.dark-mode .item-card {
+  background: linear-gradient(
+    145deg,
+    #202d42 0%,
+    #182438 100%
+  ) !important;
+  border: 1px solid #3a4b65 !important;
+  color: #f1f5fb !important;
+}
+
+.dark-mode .item-visual {
+  background: #26364d !important;
+}
+
+.dark-mode .item-info {
+  background: transparent !important;
+  color: #f1f5fb !important;
+}
+
+.dark-mode .item-info h3 {
+  color: #f1f5fb !important;
+}
+
+.dark-mode .item-info p {
+  color: #c3cee0 !important;
+  line-height: 1.6;
+}
+
+.dark-mode .item-category {
+  color: #9ec2ff !important;
+}
+
+.dark-mode .item-footer {
+  border-top: 1px solid #3a4b65 !important;
+}
+
+.dark-mode .item-footer > span {
+  color: #b1bfd4 !important;
+}
+
+.dark-mode .item-footer button {
+  color: #9ec2ff !important;
+}
+
+.dark-mode .item-card:hover {
+  border-color: #6689ba !important;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28);
+}
+
+.dark-mode .item-photo {
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+.dark-mode .item-info p,
+.dark-mode .item-info h3,
+.dark-mode .item-footer > span {
+  overflow-wrap: anywhere;
+}
+
+/* Dark Mode: item details popup */
+.dark-mode .modal-card {
+  background: linear-gradient(
+    145deg,
+    rgba(31, 45, 66, 0.96),
+    rgba(20, 31, 48, 0.97)
+  ) !important;
+  color: #edf3ff !important;
+  border: 1px solid rgba(160, 190, 230, 0.28) !important;
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+}
+
+.dark-mode .modal-card h2 {
+  color: #f1f5fb !important;
+}
+
+.dark-mode .modal-card p,
+.dark-mode .modal-card p:first-of-type {
+  color: #c1cee1 !important;
+}
+
+.dark-mode .modal-card .status {
+  background: rgba(91, 145, 230, 0.18) !important;
+  border-color: rgba(145, 185, 255, 0.28) !important;
+  color: #a9caff !important;
+}
+
+.dark-mode .modal-info-card {
+  background: rgba(100, 135, 185, 0.12) !important;
+  border-color: rgba(160, 190, 230, 0.2) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.dark-mode .modal-info-label {
+  color: #9dbdff !important;
+}
+
+.dark-mode .modal-info-card p {
+  color: #e0e9f7 !important;
+}
+
+.dark-mode .modal-info-icon {
+  background: rgba(110, 160, 240, 0.15) !important;
+}
+
+.dark-mode .modal-close {
+  background: rgba(50, 68, 95, 0.9) !important;
+  border-color: rgba(180, 200, 230, 0.2) !important;
+  color: #edf3ff !important;
+}
+
+.dark-mode .claim-form {
+  background: rgba(15, 26, 42, 0.75) !important;
+  border-color: rgba(160, 190, 230, 0.2) !important;
+}
+
+.dark-mode .claim-form h3 {
+  color: #edf3ff !important;
+}
+
+.dark-mode .claim-form p,
+.dark-mode .claim-form label {
+  color: #c1cee1 !important;
 }
 
 

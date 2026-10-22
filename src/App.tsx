@@ -150,7 +150,9 @@ async function submitClaim() {
   const [currentPage, setCurrentPage] = useState<'home' | 'claims'>('home')
   const [showProfileMenu, setShowProfileMenu] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
-  const [darkMode, setDarkMode] = useState(false)
+  const [darkMode, setDarkMode] = useState(() => {
+    return localStorage.getItem('rcet-dark-mode') === 'true'
+  })
   const profileButtonRef = useRef<HTMLButtonElement | null>(null)
 const profileMenuRef = useRef<HTMLDivElement | null>(null)
 useEffect(() => {
@@ -240,6 +242,10 @@ useEffect(() => {
   }
     
 
+  useEffect(() => {
+    localStorage.setItem('rcet-dark-mode', String(darkMode))
+  }, [darkMode])
+  
   if (!sessionChecked) {
     return <div className="app-shell">Loading RCET Lost &amp; Found...</div>
   }
@@ -430,16 +436,17 @@ useEffect(() => {
             </button>
           </div>
 
-          <div className="hero-art" aria-hidden="true">
-            <div className="art-circle" />
-            <div className="art-card card-back">🎒</div>
-            <div className="art-card card-front">
-              <span>FOUND IT!</span>
-              <strong>Someone's<br />missing this.</strong>
-              <div className="art-object">🎧</div>
-            </div>
-            <div className="floating-tag">✦ Good things find their way back.</div>
-          </div>
+          
+
+         
+<div className="hero-art" aria-hidden="true">
+  <img
+    src="/hero-objects.svg"
+    alt=""
+    className="hero-object-composition"
+  />
+</div>
+
         </section>
       )}
 

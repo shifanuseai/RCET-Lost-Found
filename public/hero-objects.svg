@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="520" viewBox="0 0 440 520" fill="none">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".76"/><stop offset=".52" stop-color="#e9f4ff" stop-opacity=".30"/><stop offset="1" stop-color="#c8e1ff" stop-opacity=".22"/></linearGradient>
+    <linearGradient id="blueGlass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".36"/><stop offset=".45" stop-color="#b8ddff" stop-opacity=".20"/><stop offset="1" stop-color="#e8f4ff" stop-opacity=".10"/></linearGradient>
+    <linearGradient id="bag" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#7f9bbd"/><stop offset=".3" stop-color="#233d5c"/><stop offset=".75" stop-color="#142b46"/><stop offset="1" stop-color="#09182b"/></linearGradient>
+    <linearGradient id="bagPocket" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#45698e"/><stop offset="1" stop-color="#162b46"/></linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".22" stop-color="#dce8f5"/><stop offset=".55" stop-color="#8ea4bc"/><stop offset=".78" stop-color="#f8fbff"/><stop offset="1" stop-color="#7f92a9"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a4"/><stop offset=".34" stop-color="#f4c54c"/><stop offset=".68" stop-color="#c58b19"/><stop offset="1" stop-color="#ffe38a"/></linearGradient>
+    <linearGradient id="phone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7f91a7"/><stop offset=".18" stop-color="#24354a"/><stop offset=".6" stop-color="#0b1728"/><stop offset="1" stop-color="#65768c"/></linearGradient>
+    <linearGradient id="earcup" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f9fcff"/><stop offset=".3" stop-color="#bac9da"/><stop offset=".65" stop-color="#71859e"/><stop offset="1" stop-color="#e8f1fb"/></linearGradient>
+    <filter id="shadow" x="-60%" y="-60%" width="220%" height="240%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="12"/><feColorMatrix type="matrix" values="0 0 0 0 0.03 0 0 0 0 0.12 0 0 0 0 0.28 0 0 0 .28 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <!-- subtle halo behind the floating objects -->
+ <circle cx="298" cy="264" r="125" fill="url(#blueGlass)" stroke="#fff" stroke-opacity=".38" stroke-width="1.5"/>
+<circle cx="298" cy="264" r="108" stroke="#fff" stroke-opacity=".20" stroke-width="1.2"/> <!-- backpack glass tile -->
+  <g transform="translate(18 132) rotate(-8 92 84)" filter="url(#shadow)">
+    <rect x="0" y="0" width="178" height="170" rx="34" fill="url(#glass)" stroke="#fff" stroke-opacity=".88" stroke-width="2"/>
+    <path d="M15 34 Q19 8 51 6" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
+    <path d="M63 45 C64 20 83 15 98 20 C116 26 121 41 119 52" stroke="#a8bdd4" stroke-width="9" stroke-linecap="round"/>
+    <path d="M53 50 C43 40 34 46 32 61 L28 124 Q28 145 47 147 L120 147 Q139 145 139 123 L135 64 C134 47 125 42 114 49" fill="#0e223a" fill-opacity=".52"/>
+    <path d="M51 46 Q51 30 69 27 L99 27 Q117 30 120 49 L131 116 Q132 138 114 140 L51 140 Q34 138 35 117 L42 61 Q43 51 51 46Z" fill="url(#bag)" stroke="#7f99b6" stroke-width="2"/>
+    <path d="M48 50 Q49 38 66 36 L96 36 Q111 38 114 51 L119 88 Q95 102 43 88Z" fill="#304e70" stroke="#6d89a8" stroke-width="1.5"/>
+    <path d="M45 89 Q77 101 120 88 L124 119 Q124 132 111 134 L51 134 Q39 133 40 118Z" fill="url(#bagPocket)" stroke="#7895b2" stroke-width="1.5"/>
+    <path d="M48 96 Q77 104 117 95" stroke="#a6c0db" stroke-opacity=".72" stroke-width="2"/>
+    <path d="M58 37 L55 54 M108 38 L110 54" stroke="#c0d4e8" stroke-width="2" stroke-linecap="round"/>
+    <rect x="72" y="109" width="17" height="5" rx="2.5" fill="#c4d2df"/>
+    <path d="M49 53 Q44 78 46 86" stroke="#9eb7d0" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- key tile -->
+  <g transform="translate(245 10) rotate(9 78 72)" filter="url(#shadow)">
+    <rect x="0" y="0" width="152" height="144" rx="30" fill="url(#glass)" stroke="#fff" stroke-opacity=".90" stroke-width="2"/>
+    <path d="M15 27 Q26 8 47 9" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
+    <g transform="translate(30 26) rotate(18 50 45)">
+      <circle cx="32" cy="28" r="19" stroke="url(#metal)" stroke-width="7"/>
+      <circle cx="32" cy="28" r="9" stroke="#8f9fb2" stroke-width="2"/>
+      <path d="M48 41 L86 79 L77 88 L67 78 L59 86 L50 77 L58 69 L42 53Z" fill="url(#metal)" stroke="#71839a" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M51 52 L78 79 M59 65 L68 56" stroke="#fff" stroke-opacity=".9" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="32" cy="28" r="3" fill="#f8fbff"/>
+    </g>
+  </g>
+
+  <!-- headphone tile -->
+  <g transform="translate(273 227) rotate(8 76 74)" filter="url(#shadow)">
+    <rect x="0" y="0" width="150" height="152" rx="31" fill="url(#glass)" stroke="#fff" stroke-opacity=".90" stroke-width="2"/>
+    <path d="M13 28 Q23 8 46 8" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
+    <path d="M36 77 V65 A39 39 0 0 1 114 65 V78" stroke="#435770" stroke-width="15" stroke-linecap="round"/>
+    <path d="M36 76 V64 A39 39 0 0 1 114 64 V77" stroke="url(#earcup)" stroke-width="10" stroke-linecap="round"/>
+    <rect x="23" y="69" width="31" height="50" rx="13" fill="url(#earcup)" stroke="#71859c" stroke-width="2"/>
+    <rect x="96" y="69" width="31" height="50" rx="13" fill="url(#earcup)" stroke="#71859c" stroke-width="2"/>
+    <rect x="30" y="76" width="17" height="35" rx="8" fill="#4a5d75"/>
+    <rect x="103" y="76" width="17" height="35" rx="8" fill="#4a5d75"/>
+    <path d="M29 76 L29 99 M102 76 L102 99" stroke="#fff" stroke-opacity=".8" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M47 81 Q52 89 50 101 M99 81 Q94 89 96 101" stroke="#eaf4ff" stroke-width="2" stroke-opacity=".7"/>
+  </g>
+
+  <!-- smartphone tile -->
+  <gtransform="translate(158 340) rotate(-10 75 78)" filter="url(#shadow)">
+    <rect x="0" y="0" width="150" height="158" rx="31" fill="url(#glass)" stroke="#fff" stroke-opacity=".90" stroke-width="2"/>
+    <path d="M14 28 Q24 8 47 8" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
+    <rect x="43" y="14" width="65" height="130" rx="13" fill="url(#phone)" stroke="#b8c6d6" stroke-width="2"/>
+    <rect x="49" y="22" width="53" height="111" rx="7" fill="#0a1526"/>
+    <rect x="67" y="17" width="18" height="3" rx="1.5" fill="#d9e4f0"/>
+    <circle cx="58" cy="31" r="2.5" fill="#dbeafe"/>
+    <g transform="translate(56 42)">
+      <rect x="0" y="0" width="8" height="8" rx="2" fill="#5ac8fa"/><rect x="13" y="0" width="8" height="8" rx="2" fill="#ffd45a"/><rect x="26" y="0" width="8" height="8" rx="2" fill="#fb7185"/>
+      <rect x="0" y="13" width="8" height="8" rx="2" fill="#a78bfa"/><rect x="13" y="13" width="8" height="8" rx="2" fill="#34d399"/><rect x="26" y="13" width="8" height="8" rx="2" fill="#f97316"/>
+      <rect x="0" y="26" width="8" height="8" rx="2" fill="#f472b6"/><rect x="13" y="26" width="8" height="8" rx="2" fill="#60a5fa"/><rect x="26" y="26" width="8" height="8" rx="2" fill="#facc15"/>
+      <rect x="0" y="39" width="8" height="8" rx="2" fill="#fb923c"/><rect x="13" y="39" width="8" height="8" rx="2" fill="#818cf8"/><rect x="26" y="39" width="8" height="8" rx="2" fill="#2dd4bf"/>
+    </g>
+    <path d="M55 102 H95" stroke="#8ba0b8" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+    <path d="M55 110 H84" stroke="#8ba0b8" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <!-- small glints -->
+  <path d="M211 84 L216 99 L231 104 L216 109 L211 124 L206 109 L191 104 L206 99Z" fill="#fff" fill-opacity=".9"/>
+  <path d="M396 176 L400 187 L411 191 L400 195 L396 206 L392 195 L381 191 L392 187Z" fill="#fff" fill-opacity=".78"/>
+</svg>
