@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { FormEvent } from 'react'
 import { supabase } from './supabase'
 import './App.css'
 import Auth from './Auth'
@@ -9,93 +10,95 @@ type Item = {
   description: string
   photo_url?: string | null
   location: string
-  status: 'Lost' | 'Found'
+  status: 'Lost' | 'Found' | 'Returned'
+  reported_by?: string | null
   emoji: string
   category: string
   date: string
 }
 
+type ItemRow = {
+  id: string | number
+  title: string | null
+  description: string | null
+  photo_url: string | null
+  location: string | null
+  status: string | null
+  category: string | null
+  created_at: string | null
+  reported_by?: string | null
+}
+
+type Claim = {
+  id: string | number
+  item_id: string | number
+  status: string
+  created_at: string
+  claimant_name?: string | null
+  claimant_contact?: string | null
+  proof_description?: string | null
+}
+
+type IncomingClaim = Claim & {
+  item_title: string
+}
+
+type ClaimReviewStatus = 'approved' | 'rejected'
+
+type NotificationRecord = {
+  id: string
+  user_id: string
+  claim_id: string | null
+  item_id: string | null
+  message: string
+  notification_type: string
+  is_read: boolean
+  created_at: string
+}
+
+const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024
+const ALLOWED_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
+
+function mapItemRow(row: ItemRow): Item {
+  const rawStatus = String(row.status ?? '').toLowerCase()
+  const status: Item['status'] = rawStatus === 'lost'
+    ? 'Lost'
+    : rawStatus === 'returned'
+      ? 'Returned'
+      : 'Found'
+  const parsedDate = row.created_at ? new Date(row.created_at) : null
+  const date = parsedDate && !Number.isNaN(parsedDate.getTime())
+    ? parsedDate.toLocaleDateString()
+    : 'Recently'
+
+  return {
+    id: row.id,
+    name: row.title ?? 'Unnamed item',
+    description: row.description ?? '',
+    photo_url: row.photo_url,
+    location: row.location ?? 'Location not provided',
+    status,
+    reported_by: row.reported_by ?? null,
+    emoji: status === 'Lost' ? '🔎' : '📦',
+    category: row.category ?? 'Other',
+    date,
+  }
+}
+
 function App() {
+  // Authentication
   const [sessionChecked, setSessionChecked] = useState(false)
-const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+  const [returningItemId, setReturningItemId] = useState<string | number | null>(null)
+  const [showAuthScreen, setShowAuthScreen] = useState(false)
 
- 
-useEffect(() => {
-  supabase.auth.getSession().then(({ data }) => {
-    setIsLoggedIn(!!data.session)
-    setSessionChecked(true)
-  })
-}, [])
-
-useEffect(() => {
-  const { data: authListener } = supabase.auth.onAuthStateChange(
-    (_event, session) => {
-      setIsLoggedIn(!!session)
-      setSessionChecked(true)
-    },
-  )
-
-  return () => authListener.subscription.unsubscribe()
-}, [])
-
-  useEffect(() => {
-    async function loadItems() {
-      const { data, error } = await supabase
-        .from('items')
-        .select('*')
-        .order('created_at', { ascending: false })
-
-      if (error) {
-        console.error('Could not load items:', error.message)
-        return
-      }
-
-      if (data) {
-        setItems(
-          data.map(item => ({
-            id: item.id,
-            name: item.title,
-            description: item.description,
-            photo_url: item.photo_url,
-            location: item.location,
-            status: item.status === 'lost' ? 'Lost' : 'Found',
-            emoji: item.status === 'lost' ? '🔎' : '📦',
-            category: item.category,
-            date: new Date(item.created_at).toLocaleDateString(),
-          }))
-        )
-      }
-    }
-
-    loadItems()
-  }, [])
-  useEffect(() => {
-    async function loadMyClaims() {
-      const { data, error } = await supabase
-        .from('claims')
-        .select('id, item_id, status, created_at')
-        .order('created_at', { ascending: false })
-  
-      if (error) {
-        console.error('Could not load claims:', error.message)
-        return
-      }
-  
-      setMyClaims(data ?? [])
-    }
-  
-    loadMyClaims()
-  }, [])
-  const [saving, setSaving] = useState(false)
-  const [items, setItems] = useState<Item[]>([
-    { id: 1, name: 'Black Wallet', description: 'Black wallet with cards inside', location: 'College Canteen', status: 'Lost', emoji: '👛', category: 'Accessories', date: 'Today' },
-    { id: 2, name: 'Scientific Calculator', description: 'Black scientific calculator left behind in the lab', location: 'CSE Lab', status: 'Found', emoji: '🧮', category: 'Electronics', date: 'Yesterday' },
-    { id: 3, name: 'Blue Water Bottle', description: 'Blue reusable water bottle left in the classroom', location: 'Classroom 204', status: 'Found', emoji: '🧴', category: 'Personal items', date: 'Today' },
-  ])
-
+  // Item board
+  const [items, setItems] = useState<Item[]>([])
   const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState('All')
+  const [filter, setFilter] = useState<'All' | 'Lost' | 'Found' | 'Returned'>('All')
   const [showForm, setShowForm] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [photo, setPhoto] = useState<File | null>(null)
@@ -103,157 +106,750 @@ useEffect(() => {
   const [status, setStatus] = useState<'Lost' | 'Found'>('Lost')
   const [category, setCategory] = useState('Electronics')
   const [notice, setNotice] = useState('')
-  const [showClaimForm, setShowClaimForm] = useState(false)
-const [claimName, setClaimName] = useState('')
-const [claimContact, setClaimContact] = useState('')
-const [claimProof, setClaimProof] = useState('')
-async function submitClaim() {
-  if (!selectedItem) return
+  const photoInputRef = useRef<HTMLInputElement | null>(null)
 
-  if (!claimName.trim() || !claimContact.trim() || !claimProof.trim()) {
-    setNotice('Please complete all claim fields.')
-    return
-  }
-
-  const { data: userData, error: userError } =
-    await supabase.auth.getUser()
-    console.log('Claim user:', userData.user?.id, userError)
-  if (userError || !userData.user) {
-    setNotice('Please sign in again before submitting a claim.')
-    return
-  }
-
-  const { error } = await supabase.from('claims').insert({
-    item_id: selectedItem.id,
-    user_id: userData.user.id,
-    claimant_name: claimName.trim(),
-    claimant_contact: claimContact.trim(),
-    proof_description: claimProof.trim(),
-    status: 'pending',
-  })
-
-  if (error) {
-    console.error('Claim submission failed:', error.message)
-    setNotice('Could not submit your claim. Please try again.')
-    return
-  }
-
-  setNotice('Claim submitted successfully!')
-  setClaimName('')
-  setClaimContact('')
-  setClaimProof('')
-  setShowClaimForm(false)
-  setSelectedItem(null)
-}
+  // Claims and item-detail modal
   const [selectedItem, setSelectedItem] = useState<Item | null>(null)
-  const [myClaims, setMyClaims] = useState<any[]>([])
-  const [currentPage, setCurrentPage] = useState<'home' | 'claims'>('home')
+  const [showClaimForm, setShowClaimForm] = useState(false)
+  const [claimName, setClaimName] = useState('')
+  const [claimContact, setClaimContact] = useState('')
+  const [claimProof, setClaimProof] = useState('')
+  const [submittingClaim, setSubmittingClaim] = useState(false)
+  const [myClaims, setMyClaims] = useState<Claim[]>([])
+  const [incomingClaims, setIncomingClaims] = useState<IncomingClaim[]>([])
+  const [loadingIncomingClaims, setLoadingIncomingClaims] = useState(false)
+  const [notifications, setNotifications] = useState<NotificationRecord[]>([])
+  const [notificationsLoading, setNotificationsLoading] = useState(false)
+  const [showNotifications, setShowNotifications] = useState(false)
+  const [reviewingClaimId, setReviewingClaimId] = useState<string | number | null>(null)
+  const [currentPage, setCurrentPage] = useState<'home' | 'claims' | 'received-claims'>('home')
+
+  // Profile menu, settings, and appearance
   const [showProfileMenu, setShowProfileMenu] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem('rcet-dark-mode') === 'true'
+    try {
+      return window.localStorage.getItem('rcet-dark-mode') === 'true'
+    } catch {
+      return false
+    }
   })
   const profileButtonRef = useRef<HTMLButtonElement | null>(null)
-const profileMenuRef = useRef<HTMLDivElement | null>(null)
-useEffect(() => {
-  if (!showProfileMenu) return
+  const profileMenuRef = useRef<HTMLDivElement | null>(null)
+  const notificationButtonRef = useRef<HTMLButtonElement | null>(null)
+  const notificationPanelRef = useRef<HTMLDivElement | null>(null)
 
-  const handleOutsideClick = (event: MouseEvent) => {
-    const target = event.target as Node
+  // Restore authentication state and keep it in sync with Supabase.
+  useEffect(() => {
+    let cancelled = false
 
-    if (
-      !profileButtonRef.current?.contains(target) &&
-      !profileMenuRef.current?.contains(target)
-    ) {
-      setShowProfileMenu(false)
+    async function checkSession() {
+      try {
+        const { data, error } = await supabase.auth.getSession()
+        if (error) throw error
+        if (!cancelled) {
+          setIsLoggedIn(Boolean(data.session))
+          setCurrentUserId(data.session?.user.id ?? null)
+        }
+      } catch (error) {
+        console.error('Could not check authentication session:', error)
+        if (!cancelled) setIsLoggedIn(false)
+      } finally {
+        if (!cancelled) setSessionChecked(true)
+      }
+    }
+
+    void checkSession()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      const signedIn = Boolean(session)
+      setIsLoggedIn(signedIn)
+      setCurrentUserId(session?.user.id ?? null)
+      setSessionChecked(true)
+
+      if (!signedIn) {
+        setCurrentPage('home')
+        setSelectedItem(null)
+        setShowClaimForm(false)
+        setShowForm(false)
+        setShowAuthScreen(false)
+        setShowNotifications(false)
+        setNotifications([])
+      }
+    })
+
+    return () => authListener.subscription.unsubscribe()
+  }, [])
+
+  // Item listings are public, so guests can browse the board without signing in.
+  useEffect(() => {
+    if (!sessionChecked) return
+
+    let cancelled = false
+
+    async function loadItems() {
+      // Guests receive only the fields used for public listing cards.
+      // Signed-in users can load the full record after authentication.
+      const { data, error } = await supabase
+        .from('items')
+        .select(isLoggedIn ? '*' : 'id, title, category, status, created_at, photo_url')
+        .order('created_at', { ascending: false })
+
+      if (cancelled) return
+      if (error) {
+        console.error('Could not load items:', error.message)
+        setNotice('Could not load recent items. Please refresh and try again.')
+        return
+      }
+
+      const mappedItems = (data ?? []).map((row) => mapItemRow(row as ItemRow))
+      setItems(mappedItems)
+      // If a guest signs in while an item gate is open, upgrade that selection
+      // to the full authenticated record after the fresh items query completes.
+      setSelectedItem((currentItem) =>
+        currentItem
+          ? mappedItems.find((item) => String(item.id) === String(currentItem.id)) ?? currentItem
+          : null,
+      )
+    }
+
+    void loadItems()
+    return () => {
+      cancelled = true
+    }
+  }, [sessionChecked, isLoggedIn])
+
+  useEffect(() => {
+    if (!sessionChecked) return
+    if (!isLoggedIn) {
+      setMyClaims([])
+      return
+    }
+
+    let cancelled = false
+
+    async function loadMyClaims() {
+      const { data: userData, error: userError } = await supabase.auth.getUser()
+      if (cancelled) return
+      if (userError || !userData.user) {
+        console.error('Could not identify the signed-in user for claims:', userError)
+        setMyClaims([])
+        return
+      }
+
+      const { data, error } = await supabase
+        .from('claims')
+        .select('id, item_id, status, created_at')
+        .eq('user_id', userData.user.id)
+        .order('created_at', { ascending: false })
+
+      if (cancelled) return
+      if (error) {
+        console.error('Could not load claims:', error.message)
+        setNotice('Could not load your claims. Please refresh and try again.')
+        return
+      }
+
+      setMyClaims((data ?? []) as Claim[])
+    }
+
+    void loadMyClaims()
+    return () => {
+      cancelled = true
+    }
+  }, [sessionChecked, isLoggedIn])
+
+  // Keep the notification list current while this user is signed in.
+  // Realtime events are filtered to the active user's rows; RLS remains the
+  // actual security boundary in Supabase.
+  useEffect(() => {
+    if (!sessionChecked) return
+    if (!isLoggedIn) {
+      setNotifications([])
+      setShowNotifications(false)
+      return
+    }
+
+    let cancelled = false
+    let notificationChannel: ReturnType<typeof supabase.channel> | null = null
+
+    async function subscribeToNotifications() {
+      const { data: userData, error: userError } = await supabase.auth.getUser()
+      if (cancelled) return
+
+      if (userError || !userData.user) {
+        console.error('Could not identify the signed-in user for realtime notifications:', userError)
+        setNotifications([])
+        return
+      }
+
+      const userId = userData.user.id
+      notificationChannel = supabase
+        .channel(`notifications-for-${userId}`)
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'notifications',
+            filter: `user_id=eq.${userId}`,
+          },
+          (payload) => {
+            const incoming = payload.new as NotificationRecord
+            if (!incoming?.id || incoming.user_id !== userId) return
+
+            setNotifications((current) => {
+              if (current.some((notification) => notification.id === incoming.id)) {
+                return current
+              }
+              return [incoming, ...current]
+                .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+                .slice(0, 50)
+            })
+          },
+        )
+        .subscribe((status, error) => {
+          if (cancelled) return
+          if (status === 'SUBSCRIBED') {
+            // Load after the subscription connects so a notification created
+            // during page startup is not missed.
+            void loadNotifications()
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            console.error('Realtime notifications subscription failed:', error ?? status)
+            // Existing notifications should still be visible if Realtime is unavailable.
+            void loadNotifications()
+          }
+        })
+
+      // Also load existing notifications immediately while Realtime connects.
+      void loadNotifications()
+    }
+
+    void subscribeToNotifications()
+
+    return () => {
+      cancelled = true
+      if (notificationChannel) {
+        void supabase.removeChannel(notificationChannel)
+      }
+    }
+  }, [sessionChecked, isLoggedIn])
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('rcet-dark-mode', String(darkMode))
+    } catch (error) {
+      console.warn('Could not save the appearance preference:', error)
+    }
+  }, [darkMode])
+
+  useEffect(() => {
+    if (!showProfileMenu && !showNotifications) return
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      const target = event.target as Node
+      const insideProfile = Boolean(
+        profileButtonRef.current?.contains(target) ||
+        profileMenuRef.current?.contains(target)
+      )
+      const insideNotifications = Boolean(
+        notificationButtonRef.current?.contains(target) ||
+        notificationPanelRef.current?.contains(target)
+      )
+
+      if (!insideProfile && !insideNotifications) {
+        setShowProfileMenu(false)
+        setShowNotifications(false)
+      }
+    }
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowProfileMenu(false)
+        setShowNotifications(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleOutsideClick)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick)
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [showProfileMenu, showNotifications])
+
+  function resetReportForm() {
+    setName('')
+    setDescription('')
+    setPhoto(null)
+    setLocation('')
+    setStatus('Lost')
+    setCategory('Electronics')
+    if (photoInputRef.current) photoInputRef.current.value = ''
+  }
+
+  function closeReportForm() {
+    resetReportForm()
+    setShowForm(false)
+  }
+
+  function resetClaimForm() {
+    setClaimName('')
+    setClaimContact('')
+    setClaimProof('')
+  }
+
+  function closeClaimForm() {
+    resetClaimForm()
+    setShowClaimForm(false)
+  }
+
+  function closeItemModal() {
+    setSelectedItem(null)
+    closeClaimForm()
+  }
+
+  function openSignInScreen() {
+    setShowProfileMenu(false)
+    setShowNotifications(false)
+    setShowSettings(false)
+    setShowAuthScreen(true)
+  }
+
+  async function loadNotifications() {
+    if (!isLoggedIn) return
+    setNotificationsLoading(true)
+
+    try {
+      const { data: userData, error: userError } = await supabase.auth.getUser()
+      if (userError || !userData.user) {
+        throw new Error('Please sign in again to view notifications.')
+      }
+
+      const { data, error } = await supabase
+        .from('notifications')
+        .select('id, user_id, claim_id, item_id, message, notification_type, is_read, created_at')
+        .eq('user_id', userData.user.id)
+        .order('created_at', { ascending: false })
+        .limit(50)
+
+      if (error) throw new Error(error.message)
+      const fetchedNotifications = (data ?? []) as NotificationRecord[]
+      setNotifications((current) => {
+        const merged = new Map<string, NotificationRecord>()
+        for (const notification of current) merged.set(notification.id, notification)
+        for (const notification of fetchedNotifications) merged.set(notification.id, notification)
+        return Array.from(merged.values())
+          .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+          .slice(0, 50)
+      })
+    } catch (error) {
+      console.error('Could not load notifications:', error)
+      setNotice(error instanceof Error ? `Could not load notifications: ${error.message}` : 'Could not load notifications.')
+    } finally {
+      setNotificationsLoading(false)
     }
   }
 
-  const handleEscape = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      setShowProfileMenu(false)
+  async function markNotificationRead(notificationId: string) {
+    try {
+      const { data: userData, error: userError } = await supabase.auth.getUser()
+      if (userError || !userData.user) throw new Error('Please sign in again.')
+
+      const { error } = await supabase
+        .from('notifications')
+        .update({ is_read: true })
+        .eq('id', notificationId)
+        .eq('user_id', userData.user.id)
+
+      if (error) throw new Error(error.message)
+      setNotifications((current) =>
+        current.map((notification) =>
+          notification.id === notificationId
+            ? { ...notification, is_read: true }
+            : notification,
+        ),
+      )
+    } catch (error) {
+      console.error('Could not mark notification as read:', error)
+      setNotice(error instanceof Error ? `Could not mark notification as read: ${error.message}` : 'Could not mark notification as read.')
     }
   }
 
-  document.addEventListener('mousedown', handleOutsideClick)
-  document.addEventListener('keydown', handleEscape)
+  async function markAllNotificationsRead() {
+    try {
+      const { data: userData, error: userError } = await supabase.auth.getUser()
+      if (userError || !userData.user) throw new Error('Please sign in again.')
 
-  return () => {
-    document.removeEventListener('mousedown', handleOutsideClick)
-    document.removeEventListener('keydown', handleEscape)
+      const { error } = await supabase
+        .from('notifications')
+        .update({ is_read: true })
+        .eq('user_id', userData.user.id)
+        .eq('is_read', false)
+
+      if (error) throw new Error(error.message)
+      setNotifications((current) => current.map((notification) => ({ ...notification, is_read: true })))
+    } catch (error) {
+      console.error('Could not mark all notifications as read:', error)
+      setNotice(error instanceof Error ? `Could not update notifications: ${error.message}` : 'Could not update notifications.')
+    }
   }
-}, [showProfileMenu])
-  const visibleItems = items.filter(item => {
+
+  async function loadIncomingClaims() {
+    setLoadingIncomingClaims(true)
+    setNotice('')
+
+    try {
+      const { data: userData, error: userError } = await supabase.auth.getUser()
+      if (userError || !userData.user) {
+        throw new Error('Please sign in again to review claims.')
+      }
+
+      // Only retrieve found items reported by the current signed-in user.
+      const { data: ownedItems, error: itemsError } = await supabase
+        .from('items')
+        .select('id, title')
+        .eq('reported_by', userData.user.id)
+        .in('status', ['found', 'returned'])
+
+      if (itemsError) throw new Error(`Could not load your found items: ${itemsError.message}`)
+
+      const itemRows = (ownedItems ?? []) as Array<{
+        id: string | number
+        title: string | null
+      }>
+      const itemIds = itemRows.map((item) => item.id)
+      const titleByItemId = new Map<string, string>(
+        itemRows.map((item) => [String(item.id), item.title ?? 'Unnamed item'] as const),
+      )
+
+      if (itemIds.length === 0) {
+        setIncomingClaims([])
+        return
+      }
+
+      const { data, error } = await supabase
+        .from('claims')
+        .select('id, item_id, status, created_at, claimant_name, claimant_contact, proof_description')
+        .in('item_id', itemIds)
+        .order('created_at', { ascending: false })
+
+      if (error) throw new Error(`Could not load incoming claims: ${error.message}`)
+
+      const claims = (data ?? []) as Claim[]
+      setIncomingClaims(
+        claims.map((claim) => ({
+          ...claim,
+          item_title: titleByItemId.get(String(claim.item_id)) ?? 'Your found item',
+        })),
+      )
+    } catch (error) {
+      console.error('Could not load incoming claims:', error)
+      setNotice(error instanceof Error ? error.message : 'Could not load incoming claims. Please try again.')
+    } finally {
+      setLoadingIncomingClaims(false)
+    }
+  }
+
+  function openIncomingClaimsPage() {
+    setShowProfileMenu(false)
+    closeReportForm()
+    setCurrentPage('received-claims')
+    void loadIncomingClaims()
+  }
+
+  async function reviewClaimStatus(claim: IncomingClaim, nextStatus: ClaimReviewStatus) {
+    if (reviewingClaimId !== null) return
+
+    setReviewingClaimId(claim.id)
+    setNotice('')
+
+    try {
+      // Update only the status column; the SQL permissions restrict updates to it.
+      const { data, error } = await supabase
+        .from('claims')
+        .update({ status: nextStatus })
+        .eq('id', claim.id)
+        .eq('item_id', claim.item_id)
+        .select('id, status')
+        .maybeSingle()
+
+      if (error) throw new Error(error.message)
+      if (!data) {
+        throw new Error('The claim was not updated. Check the claim policies in Supabase and refresh.')
+      }
+
+      setIncomingClaims((currentClaims) =>
+        currentClaims.map((currentClaim) =>
+          String(currentClaim.id) === String(claim.id)
+            ? { ...currentClaim, status: nextStatus }
+            : currentClaim,
+        ),
+      )
+      setNotice(`Claim ${nextStatus} successfully.`)
+    } catch (error) {
+      console.error('Could not review claim:', error)
+      setNotice(error instanceof Error ? `Could not update the claim: ${error.message}` : 'Could not update the claim. Please try again.')
+    } finally {
+      setReviewingClaimId(null)
+    }
+  }
+
+  async function markItemReturned(item: Item) {
+    if (returningItemId !== null) return
+
+    if (!isLoggedIn || !currentUserId) {
+      setNotice('Please sign in to update your item.')
+      openSignInScreen()
+      return
+    }
+
+    if (item.status !== 'Found' || item.reported_by !== currentUserId) {
+      setNotice('Only the person who reported this found item can mark it returned.')
+      return
+    }
+
+    const confirmed = window.confirm(
+      `Mark “${item.name}” as returned? This will close any pending claims for this item.`,
+    )
+    if (!confirmed) return
+
+    setReturningItemId(item.id)
+    setNotice('')
+
+    try {
+      const { data, error } = await supabase
+        .from('items')
+        .update({ status: 'returned' })
+        .eq('id', item.id)
+        .eq('reported_by', currentUserId)
+        .eq('status', 'found')
+        .select('*')
+        .maybeSingle()
+
+      if (error) throw new Error(error.message)
+      if (!data) {
+        throw new Error('The item was not updated. Refresh the page and confirm you reported this found item.')
+      }
+
+      const updatedItem = mapItemRow(data as ItemRow)
+      setItems((currentItems) => currentItems.map((currentItem) =>
+        String(currentItem.id) === String(updatedItem.id) ? updatedItem : currentItem,
+      ))
+      setSelectedItem((currentItem) =>
+        currentItem && String(currentItem.id) === String(updatedItem.id)
+          ? updatedItem
+          : currentItem,
+      )
+      setIncomingClaims((currentClaims) => currentClaims.map((claim) =>
+        String(claim.item_id) === String(updatedItem.id) && claim.status.toLowerCase() === 'pending'
+          ? { ...claim, status: 'rejected' }
+          : claim,
+      ))
+      setNotice('Item marked as returned. Pending claims have been closed.')
+    } catch (error) {
+      console.error('Could not mark item as returned:', error)
+      setNotice(error instanceof Error ? error.message : 'Could not mark the item as returned. Please try again.')
+    } finally {
+      setReturningItemId(null)
+    }
+  }
+
+  async function submitClaim() {
+    if (submittingClaim) return
+    if (!selectedItem || selectedItem.status !== 'Found') {
+      setNotice('Only found items can be claimed.')
+      return
+    }
+
+    if (!claimName.trim() || !claimContact.trim() || !claimProof.trim()) {
+      setNotice('Please complete all claim fields.')
+      return
+    }
+
+    setSubmittingClaim(true)
+    setNotice('')
+
+    try {
+      const { data: userData, error: userError } = await supabase.auth.getUser()
+      if (userError || !userData.user) {
+        setNotice('Please sign in again before submitting a claim.')
+        return
+      }
+
+      const { error } = await supabase.from('claims').insert({
+        item_id: selectedItem.id,
+        user_id: userData.user.id,
+        claimant_name: claimName.trim(),
+        claimant_contact: claimContact.trim(),
+        proof_description: claimProof.trim(),
+        status: 'pending',
+      })
+
+      if (error) throw new Error(error.message)
+
+      const { data: refreshedClaims, error: refreshError } = await supabase
+        .from('claims')
+        .select('id, item_id, status, created_at')
+        .eq('user_id', userData.user.id)
+        .order('created_at', { ascending: false })
+
+      if (refreshError) {
+        console.error('Claim was submitted, but the claim list could not refresh:', refreshError.message)
+      } else {
+        setMyClaims((refreshedClaims ?? []) as Claim[])
+      }
+
+      resetClaimForm()
+      setShowClaimForm(false)
+      setSelectedItem(null)
+      setNotice('Claim submitted successfully!')
+    } catch (error) {
+      console.error('Claim submission failed:', error)
+      setNotice(error instanceof Error ? `Could not submit your claim: ${error.message}` : 'Could not submit your claim. Please try again.')
+    } finally {
+      setSubmittingClaim(false)
+    }
+  }
+
+  async function addItem(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (saving) return
+
+    const itemName = name.trim()
+    const itemDescription = description.trim()
+    const itemLocation = location.trim()
+
+    if (!itemName || !itemDescription || !itemLocation) {
+      setNotice('Please complete the item name, description, and location.')
+      return
+    }
+
+    setSaving(true)
+    setNotice('')
+    let uploadedPhotoPath: string | null = null
+    let photoWasUploaded = false
+
+    try {
+      let photoUrl: string | null = null
+
+      if (photo) {
+        if (!ALLOWED_PHOTO_TYPES.has(photo.type)) {
+          setNotice('Please choose a JPG, PNG, or WEBP image.')
+          return
+        }
+        if (photo.size > MAX_PHOTO_SIZE_BYTES) {
+          setNotice('Please choose an image smaller than 5 MB.')
+          return
+        }
+
+        const safeFileName = photo.name.replace(/[^a-zA-Z0-9._-]/g, '_')
+        uploadedPhotoPath = `${crypto.randomUUID()}-${safeFileName}`
+
+        const { error: uploadError } = await supabase.storage
+          .from('item-photos')
+          .upload(uploadedPhotoPath, photo)
+
+        if (uploadError) throw new Error(`Photo upload failed: ${uploadError.message}`)
+        photoWasUploaded = true
+
+        const { data: urlData } = supabase.storage
+          .from('item-photos')
+          .getPublicUrl(uploadedPhotoPath)
+        photoUrl = urlData.publicUrl
+      }
+
+      const { data, error } = await supabase
+        .from('items')
+        .insert({
+          title: itemName,
+          description: itemDescription,
+          category,
+          status: status.toLowerCase(),
+          location: itemLocation,
+          photo_url: photoUrl,
+        })
+        .select('*')
+        .single()
+
+      if (error) throw new Error(`Could not save report: ${error.message}`)
+      if (!data) throw new Error('The report was submitted, but no item details were returned. Refresh the page to check it.')
+
+      const newItem = mapItemRow(data as ItemRow)
+      setItems((currentItems) => [
+        newItem,
+        ...currentItems.filter((item) => String(item.id) !== String(newItem.id)),
+      ])
+      resetReportForm()
+      setShowForm(false)
+      setNotice('Report saved successfully!')
+    } catch (error) {
+      console.error('Item report failed:', error)
+
+      // If the database insert failed after the upload, remove the unused file.
+      if (uploadedPhotoPath && photoWasUploaded) {
+        try {
+          const { error: cleanupError } = await supabase.storage
+            .from('item-photos')
+            .remove([uploadedPhotoPath])
+          if (cleanupError) {
+            console.error('Could not remove the unused uploaded photo:', cleanupError.message)
+          }
+        } catch (cleanupError) {
+          console.error('Could not remove the unused uploaded photo:', cleanupError)
+        }
+      }
+
+      setNotice(error instanceof Error ? error.message : 'Could not save the report. Please try again.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const unreadNotificationCount = notifications.filter((notification) => !notification.is_read).length
+
+  const visibleItems = items.filter((item) => {
     const matchesFilter = filter === 'All' || item.status === filter
-    const matchesSearch = `${item.name} ${item.location} ${item.category}`
+    const searchableText = `${item.name} ${item.description} ${item.location} ${item.category}`
       .toLowerCase()
-      .includes(search.toLowerCase())
-
+    const matchesSearch = searchableText.includes(search.trim().toLowerCase())
     return matchesFilter && matchesSearch
   })
 
-  async function addItem(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setSaving(true)
-    setNotice('')
-    let photoUrl: string | null = null
-
-    if (photo) {
-      const filePath = `${crypto.randomUUID()}-${photo.name}`
-    
-      const { error: uploadError } = await supabase.storage
-        .from('item-photos')
-        .upload(filePath, photo)
-    
-      if (uploadError) {
-        setSaving(false)
-        setNotice(`Photo upload failed: ${uploadError.message}`)
-        return
-      }
-    
-      const { data: urlData } = supabase.storage
-        .from('item-photos')
-        .getPublicUrl(filePath)
-    
-      photoUrl = urlData.publicUrl
-    }
-    const { error } = await supabase
-      .from('items')
-      .insert({
-        title: name,
-        description: description,
-        category: category,
-        status: status.toLowerCase(),
-        location,
-        photo_url: photoUrl,
-      })
-  
-    setSaving(false)
-  
-    if (error) {
-      setNotice(`Could not save report: ${error.message}`)
-      return
-    }
-  
-    setName('')
-    setLocation('')
-    setShowForm(false)
-    setNotice('Report saved successfully!')
-  }
-    
-
-  useEffect(() => {
-    localStorage.setItem('rcet-dark-mode', String(darkMode))
-  }, [darkMode])
-  
   if (!sessionChecked) {
     return <div className="app-shell">Loading RCET Lost &amp; Found...</div>
   }
-  
-  if (!isLoggedIn) {
-    return <Auth onLogin={() => setIsLoggedIn(true)} />
+
+  if (showAuthScreen && !isLoggedIn) {
+    return (
+      <div className={`app-shell ${darkMode ? 'dark-mode' : ''}`}>
+        <div style={{ padding: '18px 24px' }}>
+          <button
+            type="button"
+            className="activity-back"
+            onClick={() => {
+              setShowAuthScreen(false)
+              closeItemModal()
+            }}
+          >
+            ← Back to listings
+          </button>
+        </div>
+        <Auth
+          onLogin={() => {
+            setIsLoggedIn(true)
+            setShowAuthScreen(false)
+          }}
+        />
+      </div>
+    )
   }
-  
+
   return (
     <div className={`app-shell ${darkMode ? 'dark-mode' : ''}`}>
       {currentPage === 'home' && (
@@ -268,17 +864,54 @@ useEffect(() => {
 
         <button
   className="post-button report-header-button"
-  onClick={() => setShowForm(value => !value)}
+  onClick={() => {
+    if (!isLoggedIn) {
+      openSignInScreen()
+      return
+    }
+    if (showForm) {
+      closeReportForm()
+    } else {
+      setShowForm(true)
+    }
+  }}
 >
-  {showForm ? 'Close form' : '+ Report an item'}
+  {!isLoggedIn ? 'Sign in to report' : showForm ? 'Close form' : '+ Report an item'}
 </button>
+
+{isLoggedIn && (
+  <button
+    type="button"
+    className="notification-bell"
+    ref={notificationButtonRef}
+    aria-label={`Notifications${unreadNotificationCount ? `, ${unreadNotificationCount} unread` : ''}`}
+    title="Notifications"
+    aria-expanded={showNotifications}
+    onClick={() => {
+      setShowProfileMenu(false)
+      setShowNotifications((open) => !open)
+      void loadNotifications()
+    }}
+  >
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+      <path d="M10 21h4" />
+    </svg>
+    {unreadNotificationCount > 0 && (
+      <span className="notification-badge">{unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}</span>
+    )}
+  </button>
+)}
 
 <button
   className="activity-profile"
   ref={profileButtonRef}
   aria-label="Account menu"
   title="Account menu"
-  onClick={() => setShowProfileMenu(value => !value)}
+  onClick={() => {
+    setShowNotifications(false)
+    setShowProfileMenu(value => !value)
+  }}
 >
   
 <svg
@@ -317,52 +950,125 @@ useEffect(() => {
     </svg>
   </div>
   <div className="profile-account-text">
-    <strong>Your account</strong>
-    <span>RCET Lost &amp; Found</span>
+    <strong>{isLoggedIn ? 'Your account' : 'Browsing as guest'}</strong>
+    <span>{isLoggedIn ? 'RCET Lost & Found' : 'Sign in to claim items'}</span>
   </div>
 </div>
 
-    <button
-      onClick={() => {
-        setShowProfileMenu(false)
-        setNotice('')
-        setCurrentPage('claims')
-      }}
-    >
-      My Claims
-    </button>
+    {isLoggedIn ? (
+      <>
+        <button
+          onClick={() => {
+            setShowProfileMenu(false)
+            closeReportForm()
+            setNotice('')
+            setCurrentPage('claims')
+          }}
+        >
+          My Claims
+        </button>
 
-    <a
-      className="profile-menu-link"
-      href="https://royalcet.ac.in/"
-      target="_blank"
-      rel="noreferrer"
-    >
-      Official RCET Website ↗
-    </a>
+        <button type="button" onClick={openIncomingClaimsPage}>
+          Claims on My Items
+        </button>
 
-    <button
-  onClick={() => {
-    setShowProfileMenu(false)
-    setShowSettings(true)
-  }}
->
-  Settings
-</button>
+        <a
+          className="profile-menu-link"
+          href="https://royalcet.ac.in/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Official RCET Website ↗
+        </a>
 
+        <button
+          onClick={() => {
+            setShowProfileMenu(false)
+            setShowSettings(true)
+          }}
+        >
+          Settings
+        </button>
 
-    <button
-      onClick={async () => {
-        setShowProfileMenu(false)
-        const { error } = await supabase.auth.signOut()
-        if (error) {
-          setNotice('Could not sign out. Please try again.')
-        }
-      }}
-    >
-      Sign out
-    </button>
+        <button
+          onClick={async () => {
+            setShowProfileMenu(false)
+            const { error } = await supabase.auth.signOut()
+            if (error) {
+              setNotice('Could not sign out. Please try again.')
+            }
+          }}
+        >
+          Sign out
+        </button>
+      </>
+    ) : (
+      <>
+        <button
+          type="button"
+          onClick={() => {
+            setShowProfileMenu(false)
+            openSignInScreen()
+          }}
+        >
+          Sign in / Create account
+        </button>
+        <a
+          className="profile-menu-link"
+          href="https://royalcet.ac.in/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Official RCET Website ↗
+        </a>
+      </>
+    )}
   </div>
+)}
+
+{isLoggedIn && showNotifications && (
+  <section className="notifications-panel" ref={notificationPanelRef} aria-label="Notifications">
+    <div className="notifications-panel-header">
+      <div>
+        <span className="eyebrow">CAMPUS UPDATES</span>
+        <h3>Notifications</h3>
+        <p>{unreadNotificationCount === 0 ? 'You are all caught up.' : `${unreadNotificationCount} unread notification${unreadNotificationCount === 1 ? '' : 's'}`}</p>
+      </div>
+      <div className="notifications-panel-actions">
+        <button type="button" title="Refresh notifications" aria-label="Refresh notifications" onClick={() => void loadNotifications()} disabled={notificationsLoading}>↻</button>
+        <button type="button" title="Close notifications" aria-label="Close notifications" onClick={() => setShowNotifications(false)}>✕</button>
+      </div>
+    </div>
+
+    {unreadNotificationCount > 0 && (
+      <button type="button" className="notifications-mark-all" onClick={() => void markAllNotificationsRead()}>Mark all as read</button>
+    )}
+
+    {notificationsLoading ? (
+      <div className="notifications-empty">Loading notifications…</div>
+    ) : notifications.length === 0 ? (
+      <div className="notifications-empty">
+        <span>🔔</span>
+        <strong>No notifications yet</strong>
+        <p>Claim updates will show up here.</p>
+      </div>
+    ) : (
+      <div className="notifications-list">
+        {notifications.map((notification) => (
+          <article className={`notification-row ${notification.is_read ? '' : 'unread'}`} key={notification.id}>
+            <span className="notification-dot" aria-hidden="true" />
+            <div className="notification-row-content">
+              <p>{notification.message}</p>
+              <time dateTime={notification.created_at}>{new Date(notification.created_at).toLocaleString()}</time>
+              {!notification.is_read && (
+                <button type="button" className="notification-mark-one" onClick={() => void markNotificationRead(notification.id)}>Mark as read</button>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
+  </section>
 )}
    
       
@@ -454,7 +1160,7 @@ useEffect(() => {
   <section className="stats">
           <div>
             <strong>{items.length}</strong>
-            <span>Total demo listings</span>
+            <span>Total listings</span>
           </div>
           <div>
             <strong>{items.filter(item => item.status === 'Lost').length}</strong>
@@ -462,7 +1168,7 @@ useEffect(() => {
           </div>
           <div>
             <strong>{items.filter(item => item.status === 'Found').length}</strong>
-            <span>Items found</span>
+            <span>Active found items</span>
           </div>
         </section>
 )}
@@ -485,6 +1191,7 @@ useEffect(() => {
         <p>Track the status of items you've tried to claim.</p>
       </div>
       <button
+        type="button"
         className="close-button"
         onClick={() => setCurrentPage('home')}
       >
@@ -524,6 +1231,88 @@ useEffect(() => {
   </section>
 )}
 
+{currentPage === 'received-claims' && (
+  <section className="activity-content received-claims-page">
+    <div className="activity-topbar">
+      <button className="activity-back" type="button" onClick={() => setCurrentPage('home')}>
+        ← Back to Home
+      </button>
+      <button
+        className="activity-back"
+        type="button"
+        onClick={() => void loadIncomingClaims()}
+        disabled={loadingIncomingClaims}
+      >
+        {loadingIncomingClaims ? 'Refreshing…' : '↻ Refresh'}
+      </button>
+    </div>
+
+    <div className="activity-heading">
+      <div>
+        <span className="activity-kicker">REPORTER TOOLS</span>
+        <h2>Claims on My Items</h2>
+        <p>Review claims for found items you reported, including closed claims on returned items.</p>
+      </div>
+      <button type="button" className="close-button" onClick={() => setCurrentPage('home')} aria-label="Close claims review">
+        ✕
+      </button>
+    </div>
+
+    {loadingIncomingClaims ? (
+      <div className="activity-empty">
+        <h3>Loading incoming claims…</h3>
+        <p>Checking claims on your found items.</p>
+      </div>
+    ) : incomingClaims.length === 0 ? (
+      <div className="activity-empty">
+        <span>📬</span>
+        <h3>No incoming claims yet</h3>
+        <p>Claims submitted for found items you report will appear here.</p>
+      </div>
+    ) : (
+      <div className="received-claims-list">
+        {incomingClaims.map((claim) => (
+          <article className="activity-card received-claim-card" key={claim.id}>
+            <div className="received-claim-details">
+              <span className="eyebrow">ITEM CLAIMED</span>
+              <h3>{claim.item_title}</h3>
+              <p><strong>Claimant:</strong> {claim.claimant_name || 'Not provided'}</p>
+              <p><strong>Contact:</strong> {claim.claimant_contact || 'Not provided'}</p>
+              <p><strong>Proof of ownership:</strong> {claim.proof_description || 'Not provided'}</p>
+              <p><strong>Submitted:</strong> {new Date(claim.created_at).toLocaleString()}</p>
+            </div>
+            <div className="received-claim-actions">
+              <span className={`claim-status ${claim.status.toLowerCase()}`}>
+                {claim.status}
+              </span>
+              {claim.status.toLowerCase() === 'pending' && (
+                <div className="review-buttons">
+                  <button
+                    type="button"
+                    className="review-approve"
+                    onClick={() => void reviewClaimStatus(claim, 'approved')}
+                    disabled={reviewingClaimId !== null}
+                  >
+                    {String(reviewingClaimId) === String(claim.id) ? 'Saving…' : 'Approve'}
+                  </button>
+                  <button
+                    type="button"
+                    className="review-reject"
+                    onClick={() => void reviewClaimStatus(claim, 'rejected')}
+                    disabled={reviewingClaimId !== null}
+                  >
+                    {String(reviewingClaimId) === String(claim.id) ? 'Saving…' : 'Reject'}
+                  </button>
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
+  </section>
+)}
+
 {currentPage === 'home' && showForm && (
           <section className="report-panel">
             <div className="section-heading">
@@ -531,7 +1320,7 @@ useEffect(() => {
                 <span className="eyebrow">HELP THE COMMUNITY</span>
                 <h2>Report an item</h2>
               </div>
-              <button className="close-button" onClick={() => setShowForm(false)}>✕</button>
+              <button className="close-button" onClick={closeReportForm} type="button" aria-label="Close report form">✕</button>
             </div>
 
             <form onSubmit={addItem}>
@@ -557,6 +1346,7 @@ useEffect(() => {
 <label>
   Item photo
   <input
+    ref={photoInputRef}
     type="file"
     accept="image/jpeg,image/png,image/webp"
     onChange={event =>
@@ -597,8 +1387,10 @@ useEffect(() => {
   </select>
 </label>
 
-              <button className="post-button" type="submit">Submit report</button>
-              <p className="form-note">Demo version: reports are not saved permanently yet.</p>
+              <button className="post-button" type="submit" disabled={saving}>
+                {saving ? 'Saving report…' : 'Submit report'}
+              </button>
+              <p className="form-note">Reports are saved to the community board.</p>
             </form>
           </section>
         )}
@@ -610,6 +1402,7 @@ useEffect(() => {
           </div>
         )}
 
+        {currentPage === 'home' && (
         <section className="listings" id="items">
           <div className="section-heading">
             <div>
@@ -631,7 +1424,7 @@ useEffect(() => {
           </div>
 
           <div className="filters">
-            {['All', 'Lost', 'Found'].map(value => (
+            {(['All', 'Lost', 'Found', 'Returned'] as const).map(value => (
               <button
                 key={value}
                 className={filter === value ? 'filter active' : 'filter'}
@@ -643,9 +1436,9 @@ useEffect(() => {
           </div>
 
           <div className="item-grid">
-            {visibleItems.map(item => (
+            {visibleItems.map((item, index) => (
               <article className="item-card" key={item.id}>
-                <div className={`item-visual visual-${item.id % 4}`}>
+                <div className={`item-visual visual-${index % 4}`}>
                 {item.photo_url ? (
   <img
     src={item.photo_url}
@@ -663,8 +1456,14 @@ useEffect(() => {
                 <div className="item-info">
                   <span className="item-category">{item.category}</span>
                   <h3>{item.name}</h3>
-                  <p>{item.description}</p>
-                  <p>📍 {item.location}</p>
+                  {isLoggedIn ? (
+                    <>
+                      <p>{item.description}</p>
+                      <p>📍 {item.location}</p>
+                    </>
+                  ) : (
+                    <p className="item-access-note">Sign in to view description and location.</p>
+                  )}
                   <div className="item-footer">
                     <span>{item.date}</span>
                     <button
@@ -686,16 +1485,43 @@ useEffect(() => {
             </div>
           )}
         </section>
-        {selectedItem && (
-  <div className="modal-overlay" onClick={() => setSelectedItem(null)}>
-    <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+        )}
+        {currentPage === 'home' && selectedItem && (
+  <div className="modal-overlay" onClick={closeItemModal}>
+    <div className="modal-card" onClick={(event) => event.stopPropagation()}>
       <button
+        type="button"
         className="modal-close"
-        onClick={() => setSelectedItem(null)}
+        onClick={closeItemModal}
       >
         ✕
       </button>
 
+      {!isLoggedIn ? (
+        <div className="signin-gate">
+          <span className="eyebrow">MEMBER ACCESS</span>
+          <h2>Sign in to view item details</h2>
+          <p>
+            Sign in or create a free account to view the full description and location,
+            and to claim found items.
+          </p>
+          <button
+            type="button"
+            className="post-button"
+            onClick={openSignInScreen}
+          >
+            Sign in / Create account →
+          </button>
+          <button
+            type="button"
+            className="filter"
+            onClick={closeItemModal}
+          >
+            Maybe later
+          </button>
+        </div>
+      ) : (
+        <>
       {selectedItem.photo_url && (
         <img
           src={selectedItem.photo_url}
@@ -728,16 +1554,41 @@ useEffect(() => {
   </div>
   </div>
 
-{selectedItem.status === 'Found' && (
+{isLoggedIn && selectedItem.status === 'Found' && selectedItem.reported_by === currentUserId && (
+  <button
+    type="button"
+    className="return-item-button"
+    onClick={() => void markItemReturned(selectedItem)}
+    disabled={returningItemId !== null}
+  >
+    {String(returningItemId) === String(selectedItem.id) ? 'Updating item…' : '✓ Mark as Returned'}
+  </button>
+)}
+
+{selectedItem.status === 'Returned' && (
+  <p className="returned-notice">✓ This item has been marked as returned. New claims are closed.</p>
+)}
+
+{selectedItem.status === 'Found' && !showClaimForm && (
   <button
     className="claim-button"
-    onClick={() => setShowClaimForm(true)}
+    onClick={() => {
+      resetClaimForm()
+      setNotice('')
+      setShowClaimForm(true)
+    }}
   >
     Claim this item →
   </button>
 )}
 {showClaimForm && (
-  <div className="claim-form">
+  <form
+    className="claim-form"
+    onSubmit={(event) => {
+      event.preventDefault()
+      void submitClaim()
+    }}
+  >
     <h3>Claim this item</h3>
     <p>Tell us how we can verify this item belongs to you.</p>
 
@@ -768,23 +1619,19 @@ useEffect(() => {
       required
     />
 
-    <button
-      type="button"
-      onClick={submitClaim}
-    >
-      Continue →
+    <button type="submit" disabled={submittingClaim}>
+      {submittingClaim ? 'Submitting…' : 'Continue →'}
     </button>
 
-    <button
-      type="button"
-      onClick={() => setShowClaimForm(false)}
-    >
+    <button type="button" onClick={closeClaimForm} disabled={submittingClaim}>
       Cancel
     </button>
-  </div>
+  </form>
 )}
 
 <p>Category: {selectedItem.category}</p>
+        </>
+      )}
     </div>
   </div>
 )}
@@ -796,7 +1643,7 @@ useEffect(() => {
           <span>RCET <span className="brand-accent">Lost &amp; Found</span></span>
         </a>
         <p>Made for the RCET community, with care. 💙</p>
-        <span>Student project · Demo version</span>
+        <span>Student project · RCET Lost &amp; Found</span>
       </footer>
     </div>
   )
