@@ -96,7 +96,47 @@ function App() {
   // Item board
   const [items, setItems] = useState<Item[]>([])
   const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState<'All' | 'Lost' | 'Found' | 'Returned'>('All')
+ 
+const [defaultFilter, setDefaultFilter] = useState<
+'All' | 'Lost' | 'Found' | 'Returned'
+>(() => {
+try {
+  const saved = window.localStorage.getItem('rcet-default-filter')
+  if (
+    saved === 'All' ||
+    saved === 'Lost' ||
+    saved === 'Found' ||
+    saved === 'Returned'
+  ) {
+    return saved
+  }
+} catch {
+  // Use the default if local storage is unavailable.
+}
+
+return 'All'
+})
+
+const [filter, setFilter] = useState<
+'All' | 'Lost' | 'Found' | 'Returned'
+>(defaultFilter)
+
+const [reduceAnimations, setReduceAnimations] = useState(() => {
+try {
+  return window.localStorage.getItem('rcet-reduce-animations') === 'true'
+} catch {
+  return false
+}
+})
+
+const [showFeedbackForm, setShowFeedbackForm] = useState(false)
+const [feedbackType, setFeedbackType] = useState<
+  'Suggestion' | 'Bug report' | 'Other'
+>('Suggestion')
+const [feedbackMessage, setFeedbackMessage] = useState('')
+const [feedbackSubmitting, setFeedbackSubmitting] = useState(false)
+const [feedbackStatus, setFeedbackStatus] = useState('')
+
   const [showForm, setShowForm] = useState(false)
   const [saving, setSaving] = useState(false)
   const [name, setName] = useState('')
@@ -193,12 +233,20 @@ function App() {
     let cancelled = false
 
     async function loadItems() {
-      // Guests receive only the fields used for public listing cards.
-      // Signed-in users can load the full record after authentication.
-      const { data, error } = await supabase
-        .from('items')
-        .select(isLoggedIn ? '*' : 'id, title, category, status, created_at, photo_url')
-        .order('created_at', { ascending: false })
+     
+      // Guests receive only public listing fields.
+      // Signed-in users can load the full record.
+      const result = isLoggedIn
+        ? await supabase
+            .from('items')
+            .select('*')
+            .order('created_at', { ascending: false })
+        : await supabase
+            .from('items')
+            .select('id, title, category, status, created_at, photo_url')
+            .order('created_at', { ascending: false})
+
+      const { data, error } = result
 
       if (cancelled) return
       if (error) {
@@ -207,7 +255,7 @@ function App() {
         return
       }
 
-      const mappedItems = (data ?? []).map((row) => mapItemRow(row as ItemRow))
+      const mappedItems = (data ?? []).map((row) => mapItemRow(row as unknown as ItemRow))
       setItems(mappedItems)
       // If a guest signs in while an item gate is open, upgrade that selection
       // to the full authenticated record after the fresh items query completes.
@@ -223,6 +271,15 @@ function App() {
       cancelled = true
     }
   }, [sessionChecked, isLoggedIn])
+
+  useEffect(() => {
+    if (!showForm) return
+
+    document.getElementById('report-panel')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+  }, [showForm])
 
   useEffect(() => {
     if (!sessionChecked) return
@@ -347,6 +404,27 @@ function App() {
       console.warn('Could not save the appearance preference:', error)
     }
   }, [darkMode])
+
+  // Save the preferred item filter.
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('rcet-default-filter', defaultFilter)
+    } catch {
+      console.warn('Could not save the default item filter.')
+    }
+  }, [defaultFilter])
+
+  // Save the reduced-animation preference.
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        'rcet-reduce-animations',
+        String(reduceAnimations),
+      )
+    } catch {
+      console.warn('Could not save the animation preference.')
+    }
+  }, [reduceAnimations])
 
   useEffect(() => {
     if (!showProfileMenu && !showNotifications) return
@@ -500,6 +578,52 @@ function App() {
     }
   }
 
+  async function handleSubmitFeedback(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+  
+    if (feedbackSubmitting) return
+  
+    const message = feedbackMessage.trim()
+  
+    if (message.length < 5 || message.length > 2000) {
+      setFeedbackStatus('Feedback must be between 5 and 2000 characters.')
+      return
+    }
+  
+    setFeedbackSubmitting(true)
+    setFeedbackStatus('')
+  
+    try {
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser()
+  
+      if (userError || !userData.user) {
+        setFeedbackStatus('Please sign in before submitting feedback.')
+        return
+      }
+  
+      const { error } = await supabase
+        .from('feedback')
+        .insert({
+          user_id: userData.user.id,
+          feedback_type: feedbackType,
+          message,
+        })
+  
+      if (error) throw error
+  
+      setFeedbackMessage('')
+      setFeedbackType('Suggestion')
+      setShowFeedbackForm(false)
+      setFeedbackStatus('Thanks! Your feedback was submitted successfully.')
+    } catch (error) {
+      console.error('Feedback submission failed:', error)
+      setFeedbackStatus('Could not submit feedback. Please try again.')
+    } finally {
+      setFeedbackSubmitting(false)
+    }
+  }
+  
   async function loadIncomingClaims() {
     setLoadingIncomingClaims(true)
     setNotice('')
@@ -594,7 +718,14 @@ function App() {
       setNotice(`Claim ${nextStatus} successfully.`)
     } catch (error) {
       console.error('Could not review claim:', error)
-      setNotice(error instanceof Error ? `Could not update the claim: ${error.message}` : 'Could not update the claim. Please try again.')
+    
+      const message = error instanceof Error ? error.message : ''
+    
+      if (message.includes('one_approved_claim_per_item_idx')) {
+        setNotice('This item already has an approved claim. Only one claimant can be approved per item.')
+      } else {
+        setNotice('We couldn’t update this claim. Please refresh and try again.')
+      }
     } finally {
       setReviewingClaimId(null)
     }
@@ -827,7 +958,7 @@ function App() {
 
   if (showAuthScreen && !isLoggedIn) {
     return (
-      <div className={`app-shell ${darkMode ? 'dark-mode' : ''}`}>
+      <div className={`app-shell ${darkMode ? 'dark-mode' : ''} ${reduceAnimations ? 'reduce-animations' : ''}`}>
         <div style={{ padding: '18px 24px' }}>
           <button
             type="button"
@@ -851,7 +982,7 @@ function App() {
   }
 
   return (
-    <div className={`app-shell ${darkMode ? 'dark-mode' : ''}`}>
+    <div className={`app-shell ${darkMode ? 'dark-mode' : ''} ${reduceAnimations ? 'reduce-animations' : ''}`}>
       {currentPage === 'home' && (
   <header className="topbar">
         <a className="brand" href="#" onClick={event => event.preventDefault()}>
@@ -862,23 +993,7 @@ function App() {
           </span>
         </a>
 
-        <button
-  className="post-button report-header-button"
-  onClick={() => {
-    if (!isLoggedIn) {
-      openSignInScreen()
-      return
-    }
-    if (showForm) {
-      closeReportForm()
-    } else {
-      setShowForm(true)
-    }
-  }}
->
-  {!isLoggedIn ? 'Sign in to report' : showForm ? 'Close form' : '+ Report an item'}
-</button>
-
+        
 {isLoggedIn && (
   <button
     type="button"
@@ -1097,27 +1212,154 @@ function App() {
         </button>
       </div>
 
-      <div className="settings-option">
-        <div>
-          <strong>Appearance</strong>
-          
-<p>Customize how RCET Lost &amp; Found looks.</p>
+      
 
-<label className="dark-mode-toggle">
-  <span>Dark Mode 🌙</span>
-  <input
-    type="checkbox"
-    checked={darkMode}
-    onChange={event => setDarkMode(event.target.checked)}
-  />
-</label>
+      <div className="settings-option appearance-setting">
+  <span className="appearance-section-title">Appearance</span>
 
-        </div>
+  <div className="appearance-setting-row">
+    <strong className="appearance-title">Dark mode</strong>
+
+    <label className="dark-mode-toggle">
+      <input
+        type="checkbox"
+        role="switch"
+        aria-label="Dark mode"
+        checked={darkMode}
+        onChange={event => setDarkMode(event.target.checked)}
+      />
+
+      <span className="appearance-switch-track" aria-hidden="true">
+        <span className="appearance-switch-thumb" />
+      </span>
+    </label>
+  </div>
+</div>
+
+<div className="settings-option experience-setting">
+  <span className="appearance-section-title">Experience</span>
+
+  <div className="experience-setting-row">
+    <div className="experience-setting-copy">
+      <strong>Reduce animations</strong>
+    </div>
+
+    <label className="dark-mode-toggle">
+      <input
+        type="checkbox"
+        role="switch"
+        aria-label="Reduce animations"
+        checked={reduceAnimations}
+        onChange={event => setReduceAnimations(event.target.checked)}
+      />
+      <span className="appearance-switch-track" aria-hidden="true">
+        <span className="appearance-switch-thumb" />
+      </span>
+    </label>
+  </div>
+
+  <div className="experience-setting-row filter-setting-row">
+    <label className="experience-setting-copy" htmlFor="default-item-filter">
+      <strong>Default item filter</strong>
+    </label>
+
+    <select
+      id="default-item-filter"
+      className="default-filter-select"
+      value={defaultFilter}
+      onChange={event => {
+        const nextFilter = event.target.value as
+          'All' | 'Lost' | 'Found' | 'Returned'
+
+        setDefaultFilter(nextFilter)
+        setFilter(nextFilter)
+      }}
+    >
+      <option value="All">All items</option>
+      <option value="Lost">Lost</option>
+      <option value="Found">Found</option>
+      <option value="Returned">Returned</option>
+    </select>
+  </div>
+</div>
+
+<div className="settings-option feedback-setting">
+  <div className="feedback-heading-row">
+    <div>
+      <span className="appearance-section-title">Feedback</span>
+      <p>Help us improve RCET Lost &amp; Found.</p>
+    </div>
+
+    <button
+      type="button"
+      className="feedback-open-button"
+      onClick={() => {
+        setShowFeedbackForm(current => !current)
+        setFeedbackStatus('')
+      }}
+    >
+      {showFeedbackForm ? 'Cancel' : 'Send feedback'}
+    </button>
+  </div>
+
+  {feedbackStatus && (
+    <p className="feedback-status" role="status">
+      {feedbackStatus}
+    </p>
+  )}
+
+  {showFeedbackForm && (
+    <form
+      className="feedback-form"
+      onSubmit={handleSubmitFeedback}
+    >
+      <label htmlFor="feedback-type">Feedback type</label>
+
+      <select
+        id="feedback-type"
+        value={feedbackType}
+        onChange={event =>
+          setFeedbackType(
+            event.target.value as 'Suggestion' | 'Bug report' | 'Other'
+          )
+        }
+      >
+        <option value="Suggestion">Suggestion</option>
+        <option value="Bug report">Bug report</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label htmlFor="feedback-message">Your feedback</label>
+
+      <textarea
+        id="feedback-message"
+        value={feedbackMessage}
+        onChange={event => setFeedbackMessage(event.target.value)}
+        placeholder="Tell us what we could improve..."
+        minLength={5}
+        maxLength={2000}
+        rows={4}
+        required
+      />
+
+      <div className="feedback-form-footer">
+        <span>{feedbackMessage.length}/2000</span>
+
+        <button
+          type="submit"
+          className="feedback-submit-button"
+          disabled={feedbackSubmitting}
+        >
+          {feedbackSubmitting ? 'Submitting…' : 'Submit feedback'}
+        </button>
       </div>
+    </form>
+  )}
+</div>
 
-      <p className="settings-note">
-        More preferences coming soon.
-      </p>
+
+
+     
     </section>
   </div>
 )}
@@ -1131,26 +1373,188 @@ function App() {
               Lost something on campus, or found an item that belongs to someone
               else? Let's help belongings find their way home.
             </p>
-            <button
-              className="hero-button"
-              onClick={() => {
-                setFilter('Found')
-                document.getElementById('items')?.scrollIntoView({ behavior: 'smooth' })
-              }}
-            >
-              Explore found items →
-            </button>
-          </div>
+            
+<div className="hero-actions">
+  <button
+    type="button"
+    className="hero-button hero-report-button"
+    onClick={() => {
+      if (!isLoggedIn) {
+        openSignInScreen()
+        return
+      }
+
+      if (showForm) {
+        closeReportForm()
+      } else {
+        setShowForm(true)
+      }
+    }}
+  >
+    {!isLoggedIn
+      ? 'Sign in to report'
+      : showForm
+        ? 'Close report form'
+        : '+ Report an item'}
+  </button>
+
+  <button
+    type="button"
+    className="hero-button hero-explore-button"
+    onClick={() => {
+      setFilter('Found')
+      document.getElementById('items')?.scrollIntoView({
+        behavior: 'smooth',
+      })
+    }}
+  >
+    Explore found items →
+  </button>
+</div>
+</div>
 
           
 
          
+
+         
 <div className="hero-art" aria-hidden="true">
-  <img
-    src="/hero-objects.svg"
-    alt=""
-    className="hero-object-composition"
-  />
+  <div className="hero-orbit hero-orbit-one" />
+
+  {/* 1. Floating keys */}
+  <div className="hero-symbol hero-keys">
+    <svg viewBox="0 0 100 100" width="100%" fill="none">
+      <defs>
+        <linearGradient id="keyMetal" x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#F8FAFF" />
+          <stop offset="1" stopColor="#91A5C8" />
+        </linearGradient>
+        <linearGradient id="keyGold" x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#FFE9A0" />
+          <stop offset="1" stopColor="#C18B28" />
+        </linearGradient>
+      </defs>
+      <g transform="rotate(-25 50 50)">
+        <circle cx="35" cy="25" r="16" stroke="url(#keyMetal)" strokeWidth="9" />
+        <circle cx="35" cy="25" r="7" stroke="#D6E1F3" strokeWidth="3" />
+        <path d="M44 36 L72 65 L64 73 L57 66 L50 73 L43 66 L51 57 L39 45"
+          stroke="url(#keyMetal)" strokeWidth="9" strokeLinecap="round"
+          strokeLinejoin="round" />
+        <circle cx="45" cy="34" r="4" fill="#FFFFFF" />
+        <circle cx="23" cy="14" r="3" fill="#FFFFFF" opacity=".9" />
+        <path d="M55 46 L63 38 L69 44 L61 52"
+          fill="url(#keyGold)" />
+        <path d="M69 60 L78 69 L70 77 L62 69 Z"
+          fill="url(#keyGold)" />
+      </g>
+    </svg>
+  </div>
+
+  {/* 2. Glossy campus backpack */}
+  <div className="hero-symbol hero-backpack">
+    <svg viewBox="0 0 120 130" width="100%" fill="none">
+      <defs>
+        <linearGradient id="bagBody" x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#C8BCFF" />
+          <stop offset=".5" stopColor="#7868D7" />
+          <stop offset="1" stopColor="#493B9D" />
+        </linearGradient>
+        <linearGradient id="bagPocket" x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#F0ECFF" />
+          <stop offset="1" stopColor="#AAA0EF" />
+        </linearGradient>
+      </defs>
+      <path d="M36 34 C25 38 19 50 18 66 L14 98
+        Q13 109 24 112 L88 117 Q101 116 102 103
+        L101 57 Q99 35 79 28 L36 34Z"
+        fill="#403484" opacity=".65" />
+      <path d="M43 30 C43 9 82 8 82 33"
+        stroke="#9F91EB" strokeWidth="10" strokeLinecap="round" />
+      <path d="M34 39 C39 27 79 23 88 40
+        L100 86 Q103 105 88 109 L28 103
+        Q15 101 20 84 L25 54 Q27 44 34 39Z"
+        fill="url(#bagBody)" stroke="#D8D0FF" strokeWidth="2.5" />
+      <path d="M34 45 Q56 34 82 44 L88 67
+        Q60 78 29 65Z" fill="#A89BEF" />
+      <path d="M31 69 Q58 80 88 70 L91 91
+        Q90 100 80 101 L35 97 Q27 96 29 86Z"
+        fill="url(#bagPocket)" stroke="#D4CDFF" strokeWidth="2" />
+      <path d="M35 76 Q59 83 85 77"
+        stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
+      <path d="M48 82 L48 91" stroke="#6353B6" strokeWidth="4"
+        strokeLinecap="round" />
+      <rect x="22" y="49" width="7" height="25" rx="3.5"
+        fill="#E2DDFF" />
+      <path d="M41 42 L47 39" stroke="#FFFFFF" strokeWidth="3"
+        strokeLinecap="round" opacity=".8" />
+    </svg>
+  </div>
+
+  {/* 3. Floating headphones */}
+  <div className="hero-symbol hero-headphones">
+    <svg viewBox="0 0 110 100" width="100%" fill="none">
+      <defs>
+        <linearGradient id="headband" x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#F7FAFF" />
+          <stop offset=".55" stopColor="#B9C8E5" />
+          <stop offset="1" stopColor="#647CA9" />
+        </linearGradient>
+        <linearGradient id="earCup" x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#FFFFFF" />
+          <stop offset="1" stopColor="#9EAFE0" />
+        </linearGradient>
+      </defs>
+      <path d="M20 56 V44 C20 4 90 4 90 44 V56"
+        stroke="url(#headband)" strokeWidth="13" strokeLinecap="round" />
+      <path d="M27 34 C38 11 72 11 83 34"
+        stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round"
+        opacity=".8" />
+      <rect x="12" y="43" width="27" height="43" rx="12"
+        fill="url(#earCup)" stroke="#E8EEFF" strokeWidth="2" />
+      <rect x="71" y="43" width="27" height="43" rx="12"
+        fill="url(#earCup)" stroke="#E8EEFF" strokeWidth="2" />
+      <rect x="20" y="51" width="12" height="27" rx="6"
+        fill="#566FAE" />
+      <rect x="79" y="51" width="12" height="27" rx="6"
+        fill="#566FAE" />
+      <path d="M18 49 L18 65" stroke="#FFFFFF" strokeWidth="2"
+        strokeLinecap="round" opacity=".8" />
+      <path d="M78 49 L78 65" stroke="#FFFFFF" strokeWidth="2"
+        strokeLinecap="round" opacity=".8" />
+    </svg>
+  </div>
+
+  {/* 4. Angled smartphone */}
+  <div className="hero-symbol hero-phone">
+    <svg viewBox="0 0 100 130" width="100%" fill="none">
+      <defs>
+        <linearGradient id="phoneFrame" x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#EAF1FF" />
+          <stop offset=".5" stopColor="#697CA6" />
+          <stop offset="1" stopColor="#343F5C" />
+        </linearGradient>
+        <linearGradient id="phoneScreen" x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#303C57" />
+          <stop offset="1" stopColor="#111827" />
+        </linearGradient>
+      </defs>
+      <g transform="rotate(23 50 65)">
+        <rect x="16" y="5" width="68" height="120" rx="12"
+          fill="url(#phoneFrame)" stroke="#F1F5FF" strokeWidth="2" />
+        <rect x="21" y="10" width="58" height="110" rx="9"
+          fill="url(#phoneScreen)" />
+        <rect x="39" y="14" width="22" height="4" rx="2"
+          fill="#66738F" />
+        <path d="M25 27 L72 27 L72 63 L25 95Z"
+          fill="#536B9B" opacity=".35" />
+        <path d="M26 80 L69 40" stroke="#91B9FF" strokeWidth="2"
+          opacity=".45" />
+        <circle cx="50" cy="111" r="3" fill="#94A3C6" />
+        <path d="M27 32 L43 32" stroke="#FFFFFF" strokeWidth="2"
+          strokeLinecap="round" opacity=".5" />
+      </g>
+    </svg>
+  </div>
 </div>
 
         </section>
@@ -1314,7 +1718,7 @@ function App() {
 )}
 
 {currentPage === 'home' && showForm && (
-          <section className="report-panel">
+          <section className="report-panel" id="report-panel">
             <div className="section-heading">
               <div>
                 <span className="eyebrow">HELP THE COMMUNITY</span>
@@ -1404,14 +1808,43 @@ function App() {
 
         {currentPage === 'home' && (
         <section className="listings" id="items">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">THE COMMUNITY BOARD</span>
-              <h2>Recent items</h2>
-              <p>Every item is a chance to make someone's day.</p>
-            </div>
-            <span className="listing-count">{visibleItems.length} items</span>
-          </div>
+          
+<div className="section-heading listings-heading">
+  <div>
+    <span className="eyebrow">THE COMMUNITY BOARD</span>
+    <h2>Recent items</h2>
+    <p>Every item is a chance to make someone's day.</p>
+  </div>
+
+  <div className="listings-heading-actions">
+    <span className="listing-count">
+      {visibleItems.length} items
+    </span>
+
+    <button
+      type="button"
+      className="listing-report-button"
+      onClick={() => {
+        if (!isLoggedIn) {
+          openSignInScreen()
+          return
+        }
+
+        if (showForm) {
+          document.getElementById('report-panel')?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+          })
+        } else {
+          setShowForm(true)
+        }
+      }}
+    >
+      + Report an item
+    </button>
+  </div>
+</div>
+
 
           <div className="search-box">
             <span aria-hidden="true">⌕</span>

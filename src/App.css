@@ -3826,482 +3826,2019 @@ body:has(.profile-menu)::after {
 .dark-mode .claim-form label {
   color: #c1cee1 !important;
 }
-/* Public landing page: sign-in gate and guest listing hint */
-.signin-gate {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding: 18px 8px 10px;
-  text-align: center;
+
+/* Restore notification bell styling */
+.topbar .notification-bell {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 48px !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  padding: 0 !important;
+  border: 1px solid #d8e5ff !important;
+  border-radius: 15px !important;
+  background: #ffffff !important;
+  color: #2459d6 !important;
+  box-shadow: 0 5px 16px rgba(37, 99, 235, 0.09) !important;
+  cursor: pointer !important;
+  line-height: 1 !important;
 }
 
-.signin-gate h2,
-.signin-gate p {
-  margin: 0;
+.topbar .notification-bell svg {
+  display: block !important;
+  width: 22px !important;
+  height: 22px !important;
+  flex: none !important;
 }
 
-.signin-gate p {
-  max-width: 430px;
+.topbar .notification-badge {
+  position: absolute !important;
+  top: -6px !important;
+  right: -5px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  padding: 0 5px !important;
+  border: 2px solid #ffffff !important;
+  border-radius: 999px !important;
+  background: #e73553 !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
 }
 
-.signin-gate .post-button,
-.signin-gate .filter {
-  align-self: center;
-}
-
-.item-access-note {
-  opacity: 0.78;
-  font-size: 0.92rem;
-}
-/* Claim review screen: reporter-only actions on incoming claims */
-.received-claims-page {
-  width: min(1080px, calc(100% - 40px));
-  margin: 28px auto 56px;
-}
-
-.received-claims-list {
-  display: grid;
-  gap: 16px;
-}
-
-.received-claim-card {
-  align-items: flex-start;
-}
-
-.received-claim-details {
-  min-width: 0;
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-
-.received-claim-details .eyebrow {
-  display: inline-block;
-  margin-bottom: 8px;
-}
-
-.received-claim-details h3 {
-  margin-bottom: 12px;
-}
-
-.received-claim-details strong {
-  color: #334867;
-}
-
-.received-claim-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 16px;
-  flex-shrink: 0;
-}
-
-.review-buttons {
-  display: flex;
-  gap: 8px;
-}
-
-.review-buttons button {
-  border: 1px solid transparent;
-  border-radius: 11px;
-  padding: 10px 14px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease;
-}
-
-.review-buttons button:hover:not(:disabled) {
+.topbar .notification-bell:hover {
+  background: #f3f7ff !important;
   transform: translateY(-1px);
 }
 
-.review-buttons button:disabled {
-  cursor: wait;
-  opacity: 0.65;
+.topbar .notification-bell:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.35) !important;
+  outline-offset: 3px !important;
 }
 
-.review-approve {
-  color: #fff;
-  background: #18794e;
-}
-
-.review-reject {
-  color: #a11d2e;
-  background: #fff;
-  border-color: #f0c9ce !important;
-}
-
-@media (max-width: 650px) {
-  .received-claims-page {
-    width: calc(100% - 24px);
-  }
-
-  .received-claim-card {
-    flex-direction: column;
-  }
-
-  .received-claim-actions {
-    width: 100%;
-    align-items: flex-start;
-  }
-
-  .review-buttons {
-    flex-wrap: wrap;
-  }
-}
-
-.dark-mode .received-claim-details strong {
-  color: #cfddf4;
-}
-
-.dark-mode .review-reject {
-  background: #272e3b;
-  color: #ffb5bd;
-  border-color: #61414a !important;
-}
-/* Notifications bell and dropdown */
-.notification-bell {
-  position: relative;
-  width: 54px;
-  height: 53px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  padding: 0;
-  border: 1px solid rgba(205, 222, 248, 0.9);
-  border-radius: 15px;
-  background: rgba(255, 255, 255, 0.82);
-  color: #2459b5;
-  box-shadow: 0 5px 16px rgba(37, 94, 190, 0.10);
-  cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.notification-bell:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(37, 94, 190, 0.16);
-}
-
-.notification-bell:focus-visible {
-  outline: 3px solid #9fc3ff;
-  outline-offset: 3px;
-}
-
-.notification-badge {
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  min-width: 19px;
-  height: 19px;
-  display: grid;
-  place-items: center;
-  padding: 0 4px;
-  border: 2px solid #fff;
-  border-radius: 999px;
-  background: #df3652;
-  color: #fff;
-  font-size: 10px;
-  line-height: 1;
-  font-weight: 800;
-}
-
+/* CampusFind notification dropdown — layout recovery */
 .notifications-panel {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 78px;
-  z-index: 10001;
-  width: min(390px, calc(100vw - 28px));
-  max-height: min(560px, calc(100vh - 120px));
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid #dce6f5;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.98);
-  box-shadow: 0 20px 55px rgba(24, 46, 80, 0.20);
-  animation: profile-menu-in 0.16s ease-out;
+  position: absolute !important;
+  top: calc(100% + 12px) !important;
+  right: 0 !important;
+  z-index: 1000 !important;
+  width: min(390px, calc(100vw - 32px)) !important;
+  max-height: min(540px, 75vh) !important;
+  overflow-y: auto !important;
+  padding: 22px !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+  color: #172440 !important;
+  border: 1px solid #e0e9f8 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 20px 60px rgba(25, 48, 90, 0.2) !important;
+  text-align: left !important;
 }
 
 .notifications-panel-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 18px 14px;
-  border-bottom: 1px solid #e8eef7;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  margin-bottom: 18px !important;
 }
 
 .notifications-panel-header h3 {
-  margin: 5px 0 3px;
-  color: #172b4d;
-  font-size: 19px;
+  margin: 8px 0 !important;
+  font-size: 22px !important;
+  line-height: 1.25 !important;
+  color: #172440 !important;
 }
 
 .notifications-panel-header p {
-  margin: 0;
-  color: #71819a;
-  font-size: 12px;
+  margin: 0 !important;
+  color: #71809a !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
 }
 
 .notifications-panel-actions {
-  display: flex;
-  gap: 6px;
+  display: flex !important;
+  gap: 8px !important;
 }
 
 .notifications-panel-actions button {
-  width: 32px;
-  height: 32px;
-  border: 1px solid #e0e9f6;
-  border-radius: 9px;
-  background: #f7faff;
-  color: #345579;
-  cursor: pointer;
-}
-
-.notifications-panel-actions button:disabled {
-  cursor: wait;
-  opacity: 0.6;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  border: 1px solid #dce6f6 !important;
+  border-radius: 10px !important;
+  background: #f4f7ff !important;
+  color: #2459d6 !important;
+  cursor: pointer !important;
 }
 
 .notifications-mark-all {
-  align-self: flex-end;
-  margin: 10px 14px 0;
-  padding: 5px 0;
-  border: 0;
-  background: transparent;
-  color: #2459b5;
-  font-size: 12px;
-  font-weight: 750;
-  cursor: pointer;
+  width: 100% !important;
+  margin-bottom: 12px !important;
+  padding: 10px 12px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: #edf4ff !important;
+  color: #2459d6 !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
 }
 
 .notifications-list {
-  overflow-y: auto;
-  padding: 4px 10px 10px;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
 }
 
 .notification-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 13px 10px;
-  border-bottom: 1px solid #edf1f7;
-  border-radius: 10px;
-}
-
-.notification-row:last-child {
-  border-bottom: 0;
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  padding: 14px !important;
+  border: 1px solid #e6edf8 !important;
+  border-radius: 14px !important;
+  background: #ffffff !important;
 }
 
 .notification-row.unread {
-  background: #f1f6ff;
+  background: #f2f7ff !important;
+  border-color: #cfe0ff !important;
 }
 
 .notification-dot {
-  width: 8px;
-  height: 8px;
-  margin-top: 6px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: transparent;
+  flex: 0 0 8px !important;
+  width: 8px !important;
+  height: 8px !important;
+  margin-top: 7px !important;
+  border-radius: 50% !important;
+  background: #aab8ce !important;
 }
 
 .notification-row.unread .notification-dot {
-  background: #3478e5;
-  box-shadow: 0 0 0 3px rgba(52, 120, 229, 0.12);
+  background: #2864e8 !important;
 }
 
 .notification-row-content {
-  min-width: 0;
-  flex: 1;
+  min-width: 0 !important;
+  flex: 1 !important;
 }
 
 .notification-row-content p {
-  margin: 0;
-  color: #263b59;
-  overflow-wrap: anywhere;
-  font-size: 13px;
-  line-height: 1.5;
+  margin: 0 0 8px !important;
+  color: #24334f !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  overflow-wrap: anywhere !important;
 }
 
 .notification-row-content time {
-  display: block;
-  margin-top: 6px;
-  color: #7b8ba3;
-  font-size: 11px;
+  display: block !important;
+  margin-bottom: 8px !important;
+  color: #8190a8 !important;
+  font-size: 11px !important;
 }
 
 .notification-mark-one {
-  margin-top: 8px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #2459b5;
-  font-size: 11px;
-  font-weight: 750;
-  cursor: pointer;
+  padding: 6px 10px !important;
+  border: 1px solid #d5e3ff !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  color: #2459d6 !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  cursor: pointer !important;
 }
 
 .notifications-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 32px 18px;
-  color: #61738e;
-  text-align: center;
-  font-size: 13px;
+  padding: 24px 12px !important;
+  text-align: center !important;
+  color: #71809a !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
 }
 
-.notifications-empty span {
-  font-size: 24px;
+.notifications-empty span,
+.notifications-empty strong {
+  display: block !important;
+  margin-bottom: 8px !important;
 }
 
 .notifications-empty strong {
-  color: #203858;
+  color: #24334f !important;
+  font-size: 15px !important;
 }
 
 .notifications-empty p {
-  margin: 0;
+  margin: 0 !important;
 }
 
-.dark-mode .notification-bell {
-  background: #1c2b40;
-  border-color: #344b69;
-  color: #a9c9ff;
-}
-
-.dark-mode .notification-badge {
-  border-color: #182437;
-}
-
-.dark-mode .notifications-panel {
-  background: #182437;
-  border-color: #344760;
-}
-
-.dark-mode .notifications-panel-header {
-  border-bottom-color: #344760;
-}
-
-.dark-mode .notifications-panel-header h3,
-.dark-mode .notifications-empty strong {
-  color: #e6edf8;
-}
-
-.dark-mode .notifications-panel-header p,
-.dark-mode .notifications-empty,
-.dark-mode .notification-row-content time {
-  color: #b9c7dc;
-}
-
-.dark-mode .notifications-panel-actions button {
-  background: #22344d;
-  border-color: #3c506b;
-  color: #dbe8fb;
-}
-
-.dark-mode .notification-row {
-  border-bottom-color: #2d3f57;
-}
-
-.dark-mode .notification-row.unread {
-  background: #22344d;
-}
-
-.dark-mode .notification-row-content p {
-  color: #e6edf8;
-}
-
-.dark-mode .notifications-mark-all,
-.dark-mode .notification-mark-one {
-  color: #9fc1ff;
-}
-
-@media (max-width: 650px) {
-  .notification-bell {
-    width: 46px;
-    height: 45px;
-    border-radius: 13px;
-  }
-
+@media (max-width: 600px) {
   .notifications-panel {
-    right: 8px;
-    top: calc(100% + 8px);
-    width: calc(100vw - 16px);
+    position: fixed !important;
+    top: 84px !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-height: calc(100dvh - 108px) !important;
   }
 }
 
-/* Returned-item status and reporter action */
-.status-pill.returned {
-  color: #234e9b;
-  background: #dce9ff;
-  border: 1px solid #b7ceff;
+/* Premium claim status and review actions */
+.activity-content .claim-card,
+.activity-content .incoming-claim-card,
+.activity-content .received-claim-card {
+  border-radius: 18px;
 }
 
-.modal-card .status.returned {
-  color: #234e9b;
-  background: linear-gradient(135deg, #eef4ff, #dce9ff);
-  border-color: #b7ceff;
-}
-
-.return-item-button {
-  display: block;
-  width: 100%;
-  margin-top: 18px;
-  padding: 13px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-radius: 14px;
-  background: linear-gradient(120deg, #16784c, #24a36b);
-  color: #fff;
+.activity-content button {
   font: inherit;
-  font-size: 14px;
-  font-weight: 750;
-  cursor: pointer;
-  box-shadow: 0 8px 20px rgba(22, 120, 76, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  transition: transform 0.18s ease, filter 0.18s ease;
 }
 
-.return-item-button:hover:not(:disabled) {
-  transform: translateY(-1px);
+.activity-content button.approve-button,
+.activity-content button.approve-claim,
+.activity-content button[class*="approve"] {
+  background: #176b45 !important;
+  color: #ffffff !important;
+  border: 1px solid #176b45 !important;
+  border-radius: 9px !important;
+  padding: 9px 14px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+
+.activity-content button.reject-button,
+.activity-content button.reject-claim,
+.activity-content button[class*="reject"] {
+  background: #fff1f2 !important;
+  color: #be123c !important;
+  border: 1px solid #fecdd3 !important;
+  border-radius: 9px !important;
+  padding: 9px 14px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+
+.activity-content button.approve-button:hover,
+.activity-content button.approve-claim:hover,
+.activity-content button[class*="approve"]:hover {
+  background: #125638 !important;
+}
+
+.activity-content button.reject-button:hover,
+.activity-content button.reject-claim:hover,
+.activity-content button[class*="reject"]:hover {
+  background: #ffe4e6 !important;
+}
+
+.activity-content button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.activity-content .claim-status,
+.activity-content .status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.activity-content .claim-status.approved,
+.activity-content .status-pill.approved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.activity-content .claim-status.rejected,
+.activity-content .status-pill.rejected {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+.activity-content .claim-status.pending,
+.activity-content .status-pill.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* Claim review actions — cleaner layout */
+.activity-content .claim-card,
+.activity-content .incoming-claim-card,
+.activity-content .received-claim-card {
+  position: relative;
+}
+
+/* Keep the review buttons in one horizontal row */
+.activity-content button.approve-button,
+.activity-content button.approve-claim,
+.activity-content button[class*="approve"],
+.activity-content button.reject-button,
+.activity-content button.reject-claim,
+.activity-content button[class*="reject"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 76px !important;
+  min-height: 38px !important;
+  padding: 9px 14px !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Space the two actions apart */
+.activity-content button[class*="approve"] {
+  margin-right: 8px !important;
+}
+
+/* Avoid squeezing claim details on narrow screens */
+@media (max-width: 600px) {
+  .activity-content button[class*="approve"],
+  .activity-content button[class*="reject"] {
+    min-width: 0 !important;
+    padding: 9px 12px !important;
+  }
+}
+
+/* Claim review actions — proper horizontal layout */
+.received-claim-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  gap: 12px !important;
+  flex-shrink: 0 !important;
+}
+
+.review-buttons {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  width: auto !important;
+}
+
+.review-buttons .review-approve,
+.review-buttons .review-reject {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 76px !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 9px 13px !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+}
+
+.review-buttons .review-approve {
+  background: #176b45 !important;
+  border: 1px solid #176b45 !important;
+  color: #ffffff !important;
+}
+
+.review-buttons .review-reject {
+  background: #fff1f2 !important;
+  border: 1px solid #fecdd3 !important;
+  color: #be123c !important;
+}
+
+.review-buttons .review-approve:hover {
+  background: #125638 !important;
+}
+
+.review-buttons .review-reject:hover {
+  background: #ffe4e6 !important;
+}
+
+.review-buttons button:disabled {
+  opacity: 0.6 !important;
+  cursor: wait !important;
+}
+
+@media (max-width: 480px) {
+  .received-claim-actions {
+    gap: 8px !important;
+  }
+
+  .review-buttons {
+    gap: 6px !important;
+  }
+
+  .review-buttons .review-approve,
+  .review-buttons .review-reject {
+    min-width: 0 !important;
+    padding: 8px 10px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* Professional app feedback notice */
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 18px 0;
+  padding: 16px 18px;
+  border: 1px solid #fecaca;
+  border-left: 4px solid #dc2626;
+  border-radius: 14px;
+  background: #fff7f7;
+  color: #991b1b;
+  font-size: 13px;
+  line-height: 1.6;
+  box-shadow: 0 5px 18px rgba(127, 29, 29, 0.05);
+}
+
+.notice button {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #991b1b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notice button:hover {
+  background: #fee2e2;
+}
+
+@media (max-width: 480px) {
+  .notice {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px;
+    font-size: 12px;
+  }
+}
+
+/* Fix: keep each hero SVG at its own controlled size */
+.hero .hero-art {
+  position: absolute !important;
+  top: 50% !important;
+  right: 4px !important;
+  transform: translateY(-50%) !important;
+  width: 39% !important;
+  height: 230px !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  z-index: 3 !important;
+}
+
+.hero .hero-copy {
+  max-width: 64% !important;
+  position: relative !important;
+  z-index: 4 !important;
+}
+
+.hero .hero-art .hero-symbol {
+  position: absolute !important;
+  display: grid !important;
+  place-items: center !important;
+  height: auto !important;
+}
+
+/* Wallet */
+.hero .hero-art .hero-wallet {
+  width: 95px !important;
+  left: 15% !important;
+  top: 32% !important;
+}
+
+/* Keys */
+.hero .hero-art .hero-keys {
+  width: 48px !important;
+  right: 0 !important;
+  top: 10% !important;
+}
+
+/* Student ID */
+.hero .hero-art .hero-id {
+  width: 55px !important;
+  left: 0 !important;
+  bottom: 5% !important;
+}
+
+/* Location pin */
+.hero .hero-art .hero-pin {
+  width: 34px !important;
+  right: 3% !important;
+  bottom: 12% !important;
+}
+
+.hero .hero-art .hero-symbol svg {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .hero-art .hero-symbol {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero .hero-art {
+    width: 37% !important;
+    right: 4px !important;
+  }
+
+  .hero .hero-copy {
+    max-width: 65% !important;
+  }
+}
+
+/* Campus-inspired floating hero objects */
+.hero .hero-art {
+  width: min(310px, 43%) !important;
+  height: 290px !important;
+  right: 4px !important;
+}
+
+.hero .hero-art .hero-keys {
+  width: 76px !important;
+  top: 5% !important;
+  right: 8% !important;
+}
+
+.hero .hero-art .hero-backpack {
+  width: 105px !important;
+  top: 29% !important;
+  right: 0 !important;
+}
+
+.hero .hero-art .hero-headphones {
+  width: 94px !important;
+  bottom: 14% !important;
+  right: 8% !important;
+}
+
+.hero .hero-art .hero-phone {
+  width: 65px !important;
+  bottom: 0 !important;
+  left: 8% !important;
+  transform: rotate(-8deg);
+}
+
+.hero .hero-art .hero-symbol svg {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+}
+
+@media (max-width: 760px) {
+  .hero .hero-art {
+    width: 37% !important;
+    height: 225px !important;
+    right: 2px !important;
+  }
+
+  .hero .hero-art .hero-keys {
+    width: 48px !important;
+  }
+
+  .hero .hero-art .hero-backpack {
+    width: 66px !important;
+  }
+
+  .hero .hero-art .hero-headphones {
+    width: 58px !important;
+  }
+
+  .hero .hero-art .hero-phone {
+    width: 42px !important;
+  }
+}
+
+/* ==========================================
+   HERO — LIQUID GLASS + INTERACTIVE FLOATING
+   ========================================== */
+
+   .hero .hero-art {
+    perspective: 900px;
+    isolation: isolate;
+  }
+  
+  /* Glass surface behind each individual SVG */
+  .hero .hero-art .hero-symbol {
+    isolation: isolate;
+    overflow: visible !important;
+    cursor: pointer;
+    pointer-events: auto;
+    border-radius: 24px;
+    transition:
+      scale 300ms ease,
+      filter 300ms ease;
+    filter: drop-shadow(0 12px 18px rgba(15, 35, 95, 0.20));
+  }
+  
+  /* Frosted glass card */
+  .hero .hero-art .hero-symbol::before {
+    content: "";
+    position: absolute;
+    inset: -9px;
+    z-index: 0;
+    border-radius: 24px;
+  
+    background:
+      linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.42),
+        rgba(255, 255, 255, 0.10) 55%,
+        rgba(197, 218, 255, 0.20)
+      );
+  
+    border: 1px solid rgba(255, 255, 255, 0.58);
+  
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.65),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.12),
+      0 10px 30px rgba(23, 53, 130, 0.12);
+  
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+  
+    transition:
+      background 300ms ease,
+      box-shadow 300ms ease,
+      border-color 300ms ease;
+  }
+  
+  /* Keep the illustration above its glass surface */
+  .hero .hero-art .hero-symbol svg {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  
+  /* Reflected highlight */
+  .hero .hero-art .hero-symbol::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: -5px;
+    left: 12%;
+    width: 38%;
+    height: 2px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    filter: blur(1px);
+    opacity: 0.8;
+    pointer-events: none;
+  }
+  
+  /* Hover response — gentle lift and stronger glass shine */
+  .hero .hero-art .hero-symbol:hover {
+    scale: 1.08;
+    filter: drop-shadow(0 18px 25px rgba(12, 32, 95, 0.32));
+  }
+  
+  .hero .hero-art .hero-symbol:hover::before {
+    background: rgba(255, 255, 255, 0.30);
+    border-color: rgba(255, 255, 255, 0.9);
+    box-shadow:
+      inset 0 1px 2px rgba(255, 255, 255, 0.8),
+      0 12px 35px rgba(35, 78, 180, 0.20);
+  }
+  
+  /* Different float rhythms so the objects feel independent */
+  .hero .hero-art .hero-wallet {
+    animation: glass-float-wallet 5s ease-in-out infinite;
+  }
+  
+  .hero .hero-art .hero-keys {
+    animation: glass-float-keys 4.4s ease-in-out infinite;
+    animation-delay: -1s;
+  }
+  
+  .hero .hero-art .hero-id {
+    animation: glass-float-id 5.6s ease-in-out infinite;
+    animation-delay: -2s;
+  }
+  
+  .hero .hero-art .hero-pin {
+    animation: glass-float-pin 4.8s ease-in-out infinite;
+    animation-delay: -1.5s;
+  }
+  
+  @keyframes glass-float-wallet {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -10px; }
+  }
+  
+  @keyframes glass-float-keys {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -13px; }
+  }
+  
+  @keyframes glass-float-id {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -8px; }
+  }
+  
+  @keyframes glass-float-pin {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -11px; }
+  }
+  
+  /* Mobile: retain the glass, but keep motion subtle */
+  @media (max-width: 760px) {
+    .hero .hero-art .hero-symbol::before {
+      inset: -5px;
+      border-radius: 16px;
+      backdrop-filter: blur(9px) saturate(145%);
+      -webkit-backdrop-filter: blur(9px) saturate(145%);
+    }
+  
+    .hero .hero-art .hero-symbol:hover {
+      scale: 1.03;
+    }
+  }
+  
+  /* Respect accessibility preferences */
+  @media (prefers-reduced-motion: reduce) {
+    .hero .hero-art .hero-symbol {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+/* HERO — cleaner, balanced glass composition */
+.hero .hero-art {
+  width: 40% !important;
+  height: 280px !important;
+  right: 4px !important;
+  overflow: visible !important;
+}
+
+/* Keep the text readable */
+.hero .hero-copy {
+  max-width: 64% !important;
+  position: relative !important;
+  z-index: 4 !important;
+}
+
+.hero .hero-copy h1 {
+  font-size: clamp(25px, 6.3vw, 34px);
+  line-height: 1.12;
+}
+
+/* Smaller glass panels with more breathing room */
+.hero .hero-art .hero-symbol::before {
+  inset: -6px;
+  border-radius: 18px;
+}
+
+/* Keys — upper left of the artwork */
+.hero .hero-art .hero-keys {
+  width: 58px !important;
+  top: 4% !important;
+  right: 33% !important;
+}
+
+/* Backpack — middle right */
+.hero .hero-art .hero-backpack {
+  width: 76px !important;
+  top: 29% !important;
+  right: 0 !important;
+}
+
+/* Headphones — lower left of the backpack */
+.hero .hero-art .hero-headphones {
+  width: 68px !important;
+  bottom: 13% !important;
+  right: 29% !important;
+}
+
+/* Phone — near the bottom, slightly left */
+.hero .hero-art .hero-phone {
+  width: 48px !important;
+  bottom: 0 !important;
+  left: 17% !important;
+}
+
+.hero .hero-art .hero-symbol svg {
+  width: 100% !important;
+  height: auto !important;
+  display: block !important;
+}
+
+/* Responsive layout */
+@media (max-width: 760px) {
+  .hero .hero-art {
+    width: 40% !important;
+    height: 240px !important;
+    right: 2px !important;
+  }
+
+  .hero .hero-art .hero-keys {
+    width: 44px !important;
+    right: 15% !important;
+    top: 1% !important;
+  }
+
+  .hero .hero-art .hero-backpack {
+    width: 61px !important;
+    right: -10% !important;
+    top: 28% !important;
+  }
+
+  .hero .hero-art .hero-headphones {
+    width: 54px !important;
+    right: 25% !important;
+    bottom: 12% !important;
+  }
+
+  .hero .hero-art .hero-phone {
+    width: 50px !important;
+    left: 17% !important;
+    bottom: -29% !important;
+  }
+}
+  
+/* Let hero illustrations escape beyond the card */
+.hero {
+  overflow: visible !important;
+  position: relative !important;
+  z-index: 2;
+}
+
+.hero .hero-art {
+  overflow: visible !important;
+}
+
+/* Keep the floating objects fully visible */
+.hero .hero-art .hero-symbol {
+  overflow: visible !important;
+}
+
+/* Allow objects to extend beyond the card's top edge */
+.hero .hero-art .hero-backpack {
+  top: 30% !important;
+  right: -2% !important;
+}
+
+/* Ensure the floating artwork stays above nearby sections */
+.hero .hero-art {
+  z-index: 5 !important;
+  pointer-events: none;
+}
+
+.hero .hero-art .hero-symbol {
+  pointer-events: auto;
+}
+
+/* Make every current hero object float independently */
+.hero .hero-art .hero-keys {
+  animation: float-keys 4s ease-in-out infinite !important;
+}
+
+.hero .hero-art .hero-backpack {
+  animation: float-backpack 5s ease-in-out infinite !important;
+}
+
+.hero .hero-art .hero-headphones {
+  animation: float-headphones 4.5s ease-in-out infinite !important;
+}
+
+.hero .hero-art .hero-phone {
+  animation: float-phone 5.5s ease-in-out infinite !important;
+}
+
+/* Separate motion paths */
+@keyframes float-keys {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+
+@keyframes float-backpack {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -13px; }
+}
+
+@keyframes float-headphones {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+
+@keyframes float-phone {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -11px; }
+}
+
+/* Interactive hover effect for every object */
+.hero .hero-art .hero-symbol {
+  pointer-events: auto !important;
+  cursor: pointer;
+  transition: scale 250ms ease, filter 250ms ease;
+}
+
+.hero .hero-art .hero-symbol:hover {
+  scale: 1.10;
+  filter: drop-shadow(0 18px 24px rgba(15, 35, 95, 0.35));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .hero-art .hero-symbol {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Premium campus-tech hero background details */
+.hero {
+  isolation: isolate;
+}
+
+/* Layer 1: soft ambient lighting */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+
+  background:
+    radial-gradient(
+      ellipse at 82% 28%,
+      rgba(155, 218, 255, 0.30) 0%,
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 78% 88%,
+      rgba(185, 135, 255, 0.24) 0%,
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 5% 5%,
+      rgba(255, 255, 255, 0.12) 0%,
+      transparent 35%
+    );
+}
+
+/* Layer 2: subtle technical dot pattern */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.50) 1px,
+      transparent 1.5px
+    );
+
+  background-size: 22px 22px;
+  background-position: 4px 4px;
+
+  /* Keep dots mostly on the illustration side */
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 25%,
+    rgba(0, 0, 0, 0.15) 48%,
+    black 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 25%,
+    rgba(0, 0, 0, 0.15) 48%,
+    black 100%
+  );
+
+  opacity: 0.22;
+}
+
+/* Keep the actual content above the decorations */
+.hero .hero-copy {
+  position: relative;
+  z-index: 4;
+}
+
+.hero .hero-art {
+  z-index: 5 !important;
+  pointer-events: none;
+}
+
+/* ==========================================
+   HERO — FULL-CARD AURORA GLASS
+   ========================================== */
+
+/* Richer colour that fills the entire card */
+.hero {
+  background-color: #3978ec !important;
+  background-image:
+    radial-gradient(
+      ellipse at 5% 5%,
+      rgba(103, 237, 255, 0.48) 0%,
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 95% 25%,
+      rgba(177, 199, 255, 0.35) 0%,
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 70% 100%,
+      rgba(190, 112, 255, 0.44) 0%,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 42% 50%,
+      rgba(35, 96, 233, 0.22) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      125deg,
+      #35a8dc 0%,
+      #3476ee 43%,
+      #4267e8 70%,
+      #7359e9 100%
+    ) !important;
+}
+
+/* Soft light and glassy highlights across the card */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+
+  background:
+    linear-gradient(
+      118deg,
+      transparent 15%,
+      rgba(255, 255, 255, 0.075) 38%,
+      transparent 57%
+    ),
+    radial-gradient(
+      ellipse at 0% 100%,
+      rgba(110, 220, 255, 0.18),
+      transparent 44%
+    ),
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(255, 255, 255, 0.12),
+      transparent 36%
+    );
+}
+
+/* Subtle micro-dot texture over the whole card */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.6) 0.8px,
+    transparent 1.3px
+  );
+  background-size: 24px 24px;
+  background-position: 2px 2px;
+  opacity: 0.12;
+
+  -webkit-mask-image: linear-gradient(
+    110deg,
+    transparent 0%,
+    black 35%,
+    black 100%
+  );
+  mask-image: linear-gradient(
+    110deg,
+    transparent 0%,
+    black 35%,
+    black 100%
+  );
+}
+
+/* Remove the orbital rings */
+.hero .hero-art .hero-orbit-one {
+  display: none !important;
+}
+
+/* Keep text and floating objects above the decoration */
+.hero .hero-copy {
+  position: relative;
+  z-index: 4;
+}
+
+.hero .hero-art {
+  z-index: 5 !important;
+}
+
+/* Full-card micro dots with subtle accent specks */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.42) 1px,
+      transparent 1.4px
+    ),
+    radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.52) 1.4px,
+      transparent 2px
+    ),
+    radial-gradient(
+      circle,
+      rgba(220, 241, 255, 0.70) 1px,
+      transparent 1.8px
+    );
+
+  background-size:
+    23px 23px,
+    83px 83px,
+    137px 137px;
+
+  background-position:
+    2px 3px,
+    17px 29px,
+    41px 11px;
+
+  opacity: 0.25;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+/* A few subtle light glints */
+.hero .hero-art {
+  background-image:
+    radial-gradient(
+      circle at 20% 24%,
+      rgba(255, 255, 255, 0.28) 0 1px,
+      transparent 2px
+    ),
+    radial-gradient(
+      circle at 72% 14%,
+      rgba(255, 255, 255, 0.36) 0 1.5px,
+      transparent 2.5px
+    ),
+    radial-gradient(
+      circle at 12% 76%,
+      rgba(255, 255, 255, 0.30) 0 1px,
+      transparent 3px
+    ),
+    radial-gradient(
+      circle at 85% 82%,
+      rgba(255, 255, 255, 0.32) 0 1.5px,
+      transparent 2.5px
+    );
+
+  background-repeat: no-repeat;
+}
+
+/* Premium finishing touches for the hero */
+
+/* Subtle cyan accent beneath the headline */
+.hero .hero-copy h1 span {
+  position: relative;
+  display: inline-block;
+}
+
+.hero .hero-copy h1 span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 48%;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    #8FF0FF,
+    rgba(255, 255, 255, 0.12)
+  );
+  box-shadow: 0 0 12px rgba(143, 240, 255, 0.3);
+}
+
+/* Small glowing accent beside the eyebrow label */
+.hero .hero-copy .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.hero .hero-copy .eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #A6F5FF;
+  box-shadow: 0 0 10px rgba(166, 245, 255, 0.8);
+}
+
+/* Delicate glass-like card edge */
+.hero {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 18px 45px rgba(28, 65, 150, 0.12);
+}
+
+/* Button feels more responsive */
+.hero .hero-button {
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    background 220ms ease;
+}
+
+.hero .hero-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(14, 39, 100, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .hero-button {
+    transition: none;
+  }
+}
+
+/* Clearer hero eyebrow / tagline */
+.hero .hero-copy .eyebrow {
+  display: inline-flex !important;
+  align-items: center;
+  white-space: nowrap !important;
+  max-width: none !important;
+  width: max-content;
+  color: rgba(255, 255, 255, 0.95) !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1.4px !important;
+  line-height: 1.5 !important;
+  text-shadow: 0 1px 8px rgba(20, 57, 140, 0.22);
+  margin-bottom: 18px;
+}
+
+.hero .hero-copy .eyebrow::before {
+  flex: 0 0 6px;
+  background: #B8FAFF !important;
+  box-shadow: 0 0 12px rgba(184, 250, 255, 0.9) !important;
+}
+
+/* Stronger RCET brand in the top navigation */
+.topbar .brand {
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.topbar .brand .brand-logo {
+  width: 40px !important;
+  height: 40px !important;
+  object-fit: contain;
+}
+
+.topbar .brand > span {
+  font-size: 17px !important;
+  font-weight: 850 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.4px;
+  color: var(--text-primary, #17243D);
+}
+
+.topbar .brand .brand-accent {
+  font-weight: 850 !important;
+}
+
+.topbar .brand small {
+  display: block;
+  margin-top: 4px;
+  font-size: 8px !important;
+  font-weight: 750 !important;
+  letter-spacing: 2px !important;
+  line-height: 1.4;
+}
+
+/* Prevent the brand from overflowing on smaller screens */
+@media (max-width: 480px) {
+  .topbar .brand .brand-logo {
+    width: 55px !important;
+    height: 55px !important;
+  }
+
+  .topbar .brand > span {
+    font-size: 15px !important;
+  }
+
+  .topbar .brand small {
+    font-size: 7px !important;
+    letter-spacing: 1.3px !important;
+  }
+}
+
+/* Hero action buttons */
+.hero .hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+  position: relative;
+  z-index: 6;
+}
+
+.hero .hero-actions .hero-button {
+  margin: 0 !important;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+/* Secondary glass button */
+.hero .hero-actions .hero-report-button {
+  color: #FFFFFF !important;
+  background: rgba(255, 255, 255, 0.13) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Primary white button */
+.hero .hero-actions .hero-explore-button {
+  color: #2857C5 !important;
+  background: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 6px 18px rgba(23, 53, 130, 0.12);
+}
+
+/* Hover feedback */
+.hero .hero-actions .hero-button:hover {
+  transform: translateY(-2px);
   filter: brightness(1.05);
 }
 
-.return-item-button:disabled {
-  opacity: 0.65;
-  cursor: wait;
+@media (max-width: 760px) {
+  .hero {
+    min-height: 420px !important;
+  }
+
+  .hero .hero-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .hero .hero-actions .hero-button {
+    min-height: 40px;
+    padding: 10px 14px;
+    font-size: 11px;
+  }
 }
 
-.returned-notice {
-  margin-top: 18px !important;
-  padding: 12px 14px;
-  border: 1px solid #b7ceff;
-  border-radius: 12px;
-  background: #eef4ff;
-  color: #234e9b !important;
-  font-size: 13px !important;
+@media (prefers-reduced-motion: reduce) {
+  .hero .hero-actions .hero-button {
+    transition: none;
+  }
+}
+
+/* Report CTA beside the listings heading */
+.listings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.listings-heading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.listing-report-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 14px;
+  min-height: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 13px;
+  background: linear-gradient(135deg, #3F83F8, #3265DF);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(48, 99, 220, 0.18);
+  cursor: pointer;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.listing-report-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 20px rgba(48, 99, 220, 0.26);
+}
+
+.listing-report-button:focus-visible {
+  outline: 3px solid #9ADFFF;
+  outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .listings-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .listings-heading-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listing-report-button {
+    transition: none;
+  }
+}
+
+/* Premium appearance toggle inside Settings */
+.settings-option .dark-mode-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.settings-option .appearance-label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.settings-option .appearance-title {
+  color: var(--text-primary, #17243D);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.settings-option .appearance-description {
+  color: var(--text-secondary, #758198);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Switch track */
+.settings-option .appearance-switch-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 50px;
+  height: 29px;
+  padding: 4px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #D8DFEA;
+  border: 1px solid #C9D2E0;
+  transition: background 220ms ease, border-color 220ms ease;
+}
+
+/* Switch thumb */
+.settings-option .appearance-switch-thumb {
+  display: block;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 5px rgba(20, 35, 65, 0.2);
+  transform: translateX(0);
+  transition: transform 220ms ease;
+}
+
+/* Hide the native checkbox visually but preserve accessibility */
+.settings-option .dark-mode-toggle input[type="checkbox"] {
+  position: absolute;
+  right: 0;
+  width: 50px;
+  height: 32px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+/* Enabled state */
+.settings-option .dark-mode-toggle input[type="checkbox"]:checked
+  + .appearance-switch-track {
+  background: #3978EC;
+  border-color: #3978EC;
+}
+
+.settings-option .dark-mode-toggle input[type="checkbox"]:checked
+  + .appearance-switch-track .appearance-switch-thumb {
+  transform: translateX(21px);
+}
+
+/* Keyboard accessibility */
+.settings-option .dark-mode-toggle input[type="checkbox"]:focus-visible
+  + .appearance-switch-track {
+  outline: 3px solid #8BCBFF;
+  outline-offset: 3px;
+}
+
+/* Dark theme */
+.dark-mode .settings-option .appearance-title {
+  color: #F2F5FC;
+}
+
+.dark-mode .settings-option .appearance-description {
+  color: #A8B3C8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-option .appearance-switch-track,
+  .settings-option .appearance-switch-thumb {
+    transition: none;
+  }
+}
+
+/* Compact Appearance section */
+.settings-option.appearance-setting {
+  display: block !important;
+  min-height: auto !important;
+  padding: 15px 16px !important;
+}
+
+.appearance-section-title {
+  display: block;
+  margin-bottom: 14px;
+  color: #3978EC;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.appearance-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.appearance-setting-row .appearance-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.appearance-setting-row .dark-mode-toggle {
+  width: 50px !important;
+  flex: 0 0 50px;
+  margin: 0;
+}
+
+.dark-mode .appearance-section-title {
+  color: #91B8FF;
+}
+
+/* Compact Experience settings */
+.settings-option.experience-setting {
+  display: block !important;
+  padding: 15px 16px !important;
+}
+
+.experience-setting .appearance-section-title {
+  margin-bottom: 12px;
+}
+
+.experience-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+}
+
+.experience-setting-row + .experience-setting-row {
+  margin-top: 9px;
+}
+
+.experience-setting-copy {
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-primary, #17243D);
+}
+
+.experience-setting-copy strong {
   font-weight: 650;
 }
 
-.dark-mode .status-pill.returned {
-  color: #c3d7ff;
-  background: #20385e;
-  border: 1px solid #3d5f96;
+.experience-setting-row .dark-mode-toggle {
+  flex: 0 0 50px;
+  width: 50px !important;
+  margin: 0;
 }
 
-.dark-mode .modal-card .status.returned {
-  color: #c3d7ff;
-  background: linear-gradient(135deg, #20385e, #263f69);
-  border-color: #3d5f96;
+.default-filter-select {
+  max-width: 130px;
+  padding: 8px 10px;
+  border: 1px solid rgba(120, 145, 185, 0.35);
+  border-radius: 10px;
+  background: var(--surface, #FFFFFF);
+  color: var(--text-primary, #17243D);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
 }
 
-.dark-mode .returned-notice {
-  color: #c3d7ff !important;
-  background: #20385e;
-  border-color: #3d5f96;
+.dark-mode .experience-setting-copy {
+  color: #F2F5FC;
 }
 
+.dark-mode .default-filter-select {
+  background: #202A3B;
+  color: #F2F5FC;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Honor the user's reduced-animation preference */
+.reduce-animations *,
+.reduce-animations *::before,
+.reduce-animations *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Reduced motion: disable hover movement as well */
+.reduce-animations *,
+.reduce-animations *::before,
+.reduce-animations *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Floating hero objects stay still on hover */
+.reduce-animations .hero .hero-art .hero-symbol:hover {
+  scale: 1 !important;
+  transform: none !important;
+  filter: drop-shadow(0 12px 18px rgba(15, 35, 95, 0.20)) !important;
+}
+
+/* Buttons don't lift or animate on hover */
+.reduce-animations .hero .hero-button:hover,
+.reduce-animations .listing-report-button:hover {
+  transform: none !important;
+  filter: none !important;
+}
+/* Completely disable interactive hover effects when reduced motion is on */
+.app-shell.reduce-animations .hero .hero-art .hero-symbol:hover {
+  scale: none !important;
+  transform: none !important;
+  filter: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+.app-shell.reduce-animations .hero .hero-button:hover,
+.app-shell.reduce-animations .listing-report-button:hover {
+  transform: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+/* Reduced animations: disable ALL hero hover effects */
+.app-shell.reduce-animations .hero .hero-art .hero-symbol,
+.app-shell.reduce-animations .hero .hero-art .hero-symbol:hover {
+  animation: none !important;
+  transition: none !important;
+  scale: 1 !important;
+  filter: drop-shadow(0 12px 18px rgba(15, 35, 95, 0.20)) !important;
+}
+
+/* Stop the glass panel from brightening on hover */
+.app-shell.reduce-animations .hero .hero-art .hero-symbol::before,
+.app-shell.reduce-animations .hero .hero-art .hero-symbol:hover::before {
+  transition: none !important;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.42),
+    rgba(255, 255, 255, 0.10) 55%,
+    rgba(197, 218, 255, 0.20)
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.58) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.12),
+    0 10px 30px rgba(23, 53, 130, 0.12) !important;
+}
+
+/* Remove animated transitions from the glass highlights too */
+.app-shell.reduce-animations .hero .hero-art .hero-symbol::after {
+  transition: none !important;
+}
+
+/* Feedback section — compact Settings design */
+.settings-option.feedback-setting {
+  display: block !important;
+  padding: 15px 16px !important;
+}
+
+.feedback-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.feedback-heading-row .appearance-section-title {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.feedback-heading-row p {
+  margin: 0;
+  max-width: 220px;
+  color: var(--text-secondary, #758198);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.feedback-open-button,
+.feedback-submit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 13px;
+  background: #3978EC;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.feedback-open-button:hover,
+.feedback-submit-button:hover:not(:disabled) {
+  background: #285FCF;
+  transform: translateY(-1px);
+}
+
+.feedback-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.feedback-form label {
+  margin-top: 4px;
+  color: var(--text-primary, #17243D);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.feedback-form select,
+.feedback-form textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(120, 145, 185, 0.35);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #FFFFFF;
+  color: #17243D;
+  font: inherit;
+  font-size: 13px;
+}
+
+.feedback-form select {
+  min-height: 40px;
+}
+
+.feedback-form textarea {
+  min-height: 95px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.feedback-form select:focus-visible,
+.feedback-form textarea:focus-visible {
+  outline: 3px solid rgba(57, 120, 236, 0.25);
+  border-color: #3978EC;
+}
+
+.feedback-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.feedback-form-footer > span {
+  color: var(--text-secondary, #758198);
+  font-size: 11px;
+}
+
+.feedback-submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.feedback-status {
+  margin: 12px 0 0;
+  color: var(--text-secondary, #758198);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Dark-mode support */
+.dark-mode .feedback-heading-row p,
+.dark-mode .feedback-form-footer > span,
+.dark-mode .feedback-status {
+  color: #A8B3C8;
+}
+
+.dark-mode .feedback-form label {
+  color: #F2F5FC;
+}
+
+.dark-mode .feedback-form select,
+.dark-mode .feedback-form textarea {
+  background: #202A3B;
+  color: #F2F5FC;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+@media (max-width: 400px) {
+  .feedback-heading-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .feedback-heading-row p {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback-open-button,
+  .feedback-submit-button {
+    transition: none;
+  }
+}
+
+/* Fix Settings panel on phone screens */
+.settings-overlay {
+  box-sizing: border-box;
+}
+
+.settings-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* Mobile layout: let the whole panel scroll if it grows */
+@media (max-width: 600px) {
+  .settings-overlay {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px !important;
+  }
+
+  .settings-panel {
+    width: 100% !important;
+    max-width: 440px !important;
+    max-height: none !important;
+    flex: 0 0 auto;
+    margin: auto !important;
+    padding: 18px !important;
+    overflow: visible !important;
+  }
+
+  /* Keep the expanded feedback form compact */
+  .feedback-form {
+    gap: 7px;
+    margin-top: 12px;
+  }
+
+  .feedback-form textarea {
+    min-height: 80px;
+    max-height: 150px;
+  }
+
+  .feedback-form-footer {
+    flex-wrap: wrap;
+  }
+
+  .feedback-submit-button {
+    min-height: 40px;
+  }
+}
+
+/* Add clear spacing between Settings sections */
+.settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Keep each section as a separate card */
+.settings-panel > .settings-option {
+  box-sizing: border-box;
+  width: 100%;
+  flex-shrink: 0;
+  border-radius: 20px;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Slightly tighter spacing on phones */
+@media (max-width: 600px) {
+  .settings-panel {
+    gap: 12px;
+    padding: 18px !important;
+  }
+
+  .settings-panel > .settings-option {
+    padding: 14px !important;
+  }
+}
 
 
 
