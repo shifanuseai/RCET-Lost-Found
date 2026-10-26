@@ -15,6 +15,7 @@ type Item = {
   emoji: string
   category: string
   date: string
+  createdAt?: string
 }
 
 type ItemRow = {
@@ -82,6 +83,7 @@ function mapItemRow(row: ItemRow): Item {
     emoji: status === 'Lost' ? '🔎' : '📦',
     category: row.category ?? 'Other',
     date,
+    createdAt: row.created_at ?? '',
   }
 }
 
@@ -96,7 +98,10 @@ function App() {
   // Item board
   const [items, setItems] = useState<Item[]>([])
   const [search, setSearch] = useState('')
- 
+  const [showFilters, setShowFilters] = useState(false)
+  const [categoryFilter, setCategoryFilter] = useState('All')
+  const [locationFilter, setLocationFilter] = useState('')
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest')
 const [defaultFilter, setDefaultFilter] = useState<
 'All' | 'Lost' | 'Found' | 'Returned'
 >(() => {
@@ -110,7 +115,7 @@ try {
   ) {
     return saved
   }
-} catch {
+ } catch {
   // Use the default if local storage is unavailable.
 }
 
@@ -1068,13 +1073,41 @@ setNotice(
 
   const unreadNotificationCount = notifications.filter((notification) => !notification.is_read).length
 
-  const visibleItems = items.filter((item) => {
-    const matchesFilter = filter === 'All' || item.status === filter
-    const searchableText = `${item.name} ${item.description} ${item.location} ${item.category}`
-      .toLowerCase()
-    const matchesSearch = searchableText.includes(search.trim().toLowerCase())
-    return matchesFilter && matchesSearch
-  })
+  const availableCategories = Array.from(
+    new Set(
+      items
+        .map((item) => item.category.trim())
+        .filter((value) => value.length > 0),
+    ),
+  ).sort((a, b) => a.localeCompare(b))
+
+  const activeFilterCount = [
+    categoryFilter !== 'All',
+    locationFilter.trim().length > 0,
+    sortOrder !== 'newest',
+  ].filter(Boolean).length
+
+  const visibleItems = items
+    .filter((item) => {
+      const matchesStatus = filter === 'All' || item.status === filter
+      const searchableText = `${item.name} ${item.description} ${item.location} ${item.category}`
+        .toLowerCase()
+      const matchesSearch = searchableText.includes(search.trim().toLowerCase())
+      const matchesCategory =
+        categoryFilter === 'All' || item.category.toLowerCase() === categoryFilter.toLowerCase()
+      const matchesLocation = item.location
+        .toLowerCase()
+        .includes(locationFilter.trim().toLowerCase())
+
+      return matchesStatus && matchesSearch && matchesCategory && matchesLocation
+    })
+    .sort((a, b) => {
+      const parsedA = Date.parse(a.createdAt ?? '')
+      const parsedB = Date.parse(b.createdAt ?? '')
+      const timeA = Number.isFinite(parsedA) ? parsedA : 0
+      const timeB = Number.isFinite(parsedB) ? parsedB : 0
+      return sortOrder === 'newest' ? timeB - timeA : timeA - timeB
+    })
 
   if (!sessionChecked) {
     return <div className="app-shell">Loading RCET Lost &amp; Found...</div>
@@ -1990,20 +2023,105 @@ setNotice(
 </div>
 
 
-          <div className="search-box">
-            <span aria-hidden="true">⌕</span>
-            <input
-              aria-label="Search items"
-              value={search}
-              onChange={event => setSearch(event.target.value)}
-              placeholder="Search items or locations..."
-            />
+<div className="search-toolbar">
+            <div className="search-box">
+              <span aria-hidden="true">⌕</span>
+              <input
+                aria-label="Search items"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search items, descriptions or locations..."
+              />
+            </div>
+
+            <button
+              type="button"
+              className={`advanced-filter-button ${showFilters ? 'active' : ''}`}
+              aria-expanded={showFilters}
+              aria-controls="item-filter-panel"
+              onClick={() => setShowFilters((open) => !open)}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="4" y1="6" x2="20" y2="6" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <line x1="4" y1="18" x2="20" y2="18" />
+                <circle cx="9" cy="6" r="2" fill="currentColor" />
+                <circle cx="15" cy="12" r="2" fill="currentColor" />
+                <circle cx="10" cy="18" r="2" fill="currentColor" />
+              </svg>
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="advanced-filter-count">{activeFilterCount}</span>
+              )}
+            </button>
           </div>
 
+          {showFilters && (
+            <div className="advanced-filters" id="item-filter-panel">
+              <label className="advanced-filter-field">
+                <span>Category</span>
+                <select
+                  value={categoryFilter}
+                  onChange={(event) => setCategoryFilter(event.target.value)}
+                >
+                  <option value="All">All categories</option>
+                  {availableCategories.map((value) => (
+                    <option key={value} value={value}>{value}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="advanced-filter-field">
+                <span>Campus location</span>
+                <input
+                  value={locationFilter}
+                  onChange={(event) => setLocationFilter(event.target.value)}
+                  placeholder="e.g. Library, CSE lab"
+                />
+              </label>
+
+              <label className="advanced-filter-field">
+                <span>Sort by</span>
+                <select
+                  value={sortOrder}
+                  onChange={(event) => setSortOrder(event.target.value as 'newest' | 'oldest')}
+                >
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                </select>
+              </label>
+
+              <button
+                type="button"
+                className="clear-filter-button"
+                onClick={() => {
+                  setSearch('')
+                  setFilter('All')
+                  setCategoryFilter('All')
+                  setLocationFilter('')
+                  setSortOrder('newest')
+                }}
+              >
+                Clear all
+              </button>
+            </div>
+          )}
+
           <div className="filters">
-            {(['All', 'Lost', 'Found', 'Returned'] as const).map(value => (
+            {(['All', 'Lost', 'Found', 'Returned'] as const).map((value) => (
               <button
                 key={value}
+                type="button"
                 className={filter === value ? 'filter active' : 'filter'}
                 onClick={() => setFilter(value)}
               >
