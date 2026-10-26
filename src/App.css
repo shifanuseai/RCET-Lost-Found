@@ -5897,6 +5897,205 @@ body:has(.profile-menu)::after {
   }
 }
 
+/* Item details modal: opaque card, contained scrolling */
+.modal-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px !important;
+  background: rgba(8, 17, 36, 0.78) !important;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.modal-card {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 480px) !important;
+  max-height: calc(100vh - 32px) !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  background: #F8FAFF !important;
+  color: #17243D !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.dark-mode .modal-card {
+  background: #182437 !important;
+  color: #E6EDF8 !important;
+}
+
+@media (max-width: 520px) {
+  .modal-overlay {
+    padding: 10px !important;
+  }
+
+  .modal-card {
+    max-height: calc(100vh - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    padding: 18px !important;
+  }
+}
+
+/* Premium Mark as Returned action */
+.return-item-button {
+  width: 100%;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 18px;
+
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 13px;
+
+  background: linear-gradient(135deg, #3478EB, #2859C8);
+  color: #FFFFFF;
+
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.1px;
+
+  box-shadow:
+    0 5px 14px rgba(43, 94, 199, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+
+.return-item-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 8px 20px rgba(43, 94, 199, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.return-item-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.return-item-button:focus-visible {
+  outline: 3px solid rgba(70, 143, 255, 0.45);
+  outline-offset: 3px;
+}
+
+.return-item-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.dark-mode .return-item-button {
+  background: linear-gradient(135deg, #467FF0, #315EC5);
+}
+
+@media (max-width: 520px) {
+  .return-item-button {
+    min-height: 44px;
+    padding: 11px 14px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .return-item-button {
+    transition: none;
+  }
+
+  .return-item-button:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Full-screen uploaded-photo viewer */
+.photo-viewer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 64px 16px 28px;
+  box-sizing: border-box;
+  background: rgba(5, 10, 22, 0.96);
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.photo-viewer-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 145px);
+  max-height: calc(100dvh - 145px);
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+  cursor: zoom-in;
+}
+
+.photo-viewer-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.photo-viewer-close:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.photo-viewer-close:focus-visible {
+  outline: 3px solid #9ADFFF;
+  outline-offset: 3px;
+}
+
+.photo-viewer-caption {
+  max-width: 100%;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .photo-viewer-overlay {
+    padding: 58px 10px 22px;
+  }
+
+  .photo-viewer-image {
+    max-height: calc(100vh - 125px);
+    max-height: calc(100dvh - 125px);
+  }
+}
+
 
 
 

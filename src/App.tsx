@@ -150,6 +150,10 @@ const [feedbackStatus, setFeedbackStatus] = useState('')
 
   // Claims and item-detail modal
   const [selectedItem, setSelectedItem] = useState<Item | null>(null)
+  const [fullScreenPhoto, setFullScreenPhoto] = useState<{
+    url: string
+    alt: string
+  } | null>(null)
   const [showClaimForm, setShowClaimForm] = useState(false)
   const [claimName, setClaimName] = useState('')
   const [claimContact, setClaimContact] = useState('')
@@ -266,6 +270,22 @@ const [feedbackStatus, setFeedbackStatus] = useState('')
       )
     }
 
+    useEffect(() => {
+      if (!fullScreenPhoto) return
+    
+      const handlePhotoEscape = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') {
+          setFullScreenPhoto(null)
+        }
+      }
+    
+      window.addEventListener('keydown', handlePhotoEscape)
+    
+      return () => {
+        window.removeEventListener('keydown', handlePhotoEscape)
+      }
+    }, [fullScreenPhoto])
+    
     void loadItems()
     return () => {
       cancelled = true
@@ -404,6 +424,20 @@ const [feedbackStatus, setFeedbackStatus] = useState('')
       console.warn('Could not save the appearance preference:', error)
     }
   }, [darkMode])
+
+useEffect(() => {
+  const modalIsOpen = Boolean(selectedItem || fullScreenPhoto)
+
+  if (!modalIsOpen) return
+
+  const previousOverflow = document.body.style.overflow
+  document.body.style.overflow = 'hidden'
+
+  return () => {
+    document.body.style.overflow = previousOverflow
+  }
+}, [selectedItem, fullScreenPhoto])
+
 
   // Save the preferred item filter.
   useEffect(() => {
@@ -1872,15 +1906,39 @@ const [feedbackStatus, setFeedbackStatus] = useState('')
             {visibleItems.map((item, index) => (
               <article className="item-card" key={item.id}>
                 <div className={`item-visual visual-${index % 4}`}>
-                {item.photo_url ? (
+                
+{item.photo_url ? (
   <img
     src={item.photo_url}
     alt={item.name}
     className="item-photo"
+    role="button"
+    tabIndex={0}
+    title="View full-size photo"
+    onClick={() => {
+      if (item.photo_url) {
+        setFullScreenPhoto({
+          url: item.photo_url,
+          alt: item.name,
+        })
+      }
+    }}
+    onKeyDown={event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        if (item.photo_url) {
+          setFullScreenPhoto({
+            url: item.photo_url,
+            alt: item.name,
+          })
+        }
+      }
+    }}
   />
 ) : (
   <span className="item-emoji">{item.emoji}</span>
 )}
+
                   <span className={`status-pill ${item.status.toLowerCase()}`}>
                     {item.status}
                   </span>
@@ -1960,6 +2018,28 @@ const [feedbackStatus, setFeedbackStatus] = useState('')
           src={selectedItem.photo_url}
           alt={selectedItem.name}
           className="modal-photo"
+          role="button"
+tabIndex={0}
+title="View full-size photo"
+onClick={() => {
+  if (selectedItem.photo_url) {
+    setFullScreenPhoto({
+      url: selectedItem.photo_url,
+      alt: selectedItem.name,
+    })
+  }
+}}
+onKeyDown={event => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault()
+    if (selectedItem.photo_url) {
+      setFullScreenPhoto({
+        url: selectedItem.photo_url,
+        alt: selectedItem.name,
+      })
+    }
+  }
+}}
         />
       )}
 
@@ -2068,6 +2148,37 @@ const [feedbackStatus, setFeedbackStatus] = useState('')
     </div>
   </div>
 )}
+
+{fullScreenPhoto && (
+  <div
+    className="photo-viewer-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-label={`Full-size photo: ${fullScreenPhoto.alt}`}
+    onClick={() => setFullScreenPhoto(null)}
+  >
+    <button
+      type="button"
+      className="photo-viewer-close"
+      aria-label="Close full-size photo"
+      onClick={() => setFullScreenPhoto(null)}
+    >
+      ✕
+    </button>
+
+    <img
+      className="photo-viewer-image"
+      src={fullScreenPhoto.url}
+      alt={fullScreenPhoto.alt}
+      onClick={event => event.stopPropagation()}
+    />
+
+    <p className="photo-viewer-caption">
+      {fullScreenPhoto.alt}
+    </p>
+  </div>
+)}
+
       </main>
 
       <footer>
