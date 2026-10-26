@@ -6096,6 +6096,186 @@ body:has(.profile-menu)::after {
   }
 }
 
+/* ========================================
+   CONTACT REPORTER — PREMIUM UI
+   ======================================== */
+
+   .reporter-contact-section {
+    position: relative;
+    margin: 18px 0;
+    padding: 18px;
+    border: 1px solid rgba(77, 126, 222, 0.20);
+    border-radius: 18px;
+    background:
+      radial-gradient(
+        circle at 100% 0%,
+        rgba(86, 145, 255, 0.12),
+        transparent 55%
+      ),
+      #F1F6FF;
+    box-shadow:
+      0 5px 18px rgba(35, 75, 145, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+  
+  .reporter-contact-section h3 {
+    margin: 0 0 6px;
+    color: #1C3260;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  
+  .reporter-contact-section > p {
+    margin: 0 0 14px;
+    color: #64748B;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  
+  .reporter-contact-result {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .reporter-contact-result > p {
+    margin: 0;
+    max-width: 100%;
+    color: #243D68;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  
+  /* Contact reporter / call / email button */
+  .contact-reporter-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 46px;
+    box-sizing: border-box;
+    padding: 12px 16px;
+  
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 13px;
+    background: linear-gradient(135deg, #4387F5, #285BCB);
+    color: #FFFFFF !important;
+  
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 750;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  
+    box-shadow:
+      0 6px 16px rgba(44, 94, 197, 0.20),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      filter 180ms ease;
+  }
+  
+  .contact-reporter-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+    box-shadow: 0 9px 22px rgba(44, 94, 197, 0.28);
+  }
+  
+  .contact-reporter-button:active:not(:disabled) {
+    transform: translateY(0);
+  }
+  
+  .contact-reporter-button:focus-visible {
+    outline: 3px solid rgba(66, 133, 244, 0.4);
+    outline-offset: 3px;
+  }
+  
+  .contact-reporter-button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    box-shadow: none;
+  }
+  
+  /* Missing contact details / loading errors */
+  .reporter-contact-section .contact-lookup-message {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border: 1px solid rgba(210, 150, 50, 0.22);
+    border-radius: 10px;
+    background: rgba(255, 201, 87, 0.12);
+    color: #79541A;
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  
+  /* Dark mode */
+  .dark-mode .reporter-contact-section {
+    border-color: rgba(130, 166, 238, 0.22);
+    background:
+      radial-gradient(
+        circle at 100% 0%,
+        rgba(74, 126, 226, 0.18),
+        transparent 55%
+      ),
+      #202D43;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  
+  .dark-mode .reporter-contact-section h3 {
+    color: #F1F5FF;
+  }
+  
+  .dark-mode .reporter-contact-section > p {
+    color: #B6C3D9;
+  }
+  
+  .dark-mode .reporter-contact-result > p {
+    color: #E5EDFF;
+  }
+  
+  .dark-mode .reporter-contact-section .contact-lookup-message {
+    border-color: rgba(255, 199, 94, 0.20);
+    background: rgba(255, 199, 94, 0.08);
+    color: #F2D49A;
+  }
+  
+  /* Phone screens */
+  @media (max-width: 520px) {
+    .reporter-contact-section {
+      margin: 14px 0;
+      padding: 15px;
+      border-radius: 15px;
+    }
+  
+    .reporter-contact-section h3 {
+      font-size: 15px;
+    }
+  
+    .contact-reporter-button {
+      min-height: 44px;
+      font-size: 12px;
+    }
+  }
+  
+  /* Respect reduced-motion setting */
+  @media (prefers-reduced-motion: reduce) {
+    .contact-reporter-button {
+      transition: none;
+    }
+  
+    .contact-reporter-button:hover:not(:disabled) {
+      transform: none;
+    }
+  }
+  
 
 
 

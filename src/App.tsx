@@ -143,6 +143,7 @@ const [feedbackStatus, setFeedbackStatus] = useState('')
   const [description, setDescription] = useState('')
   const [photo, setPhoto] = useState<File | null>(null)
   const [location, setLocation] = useState('')
+  const [reportContact, setReportContact] = useState('')
   const [status, setStatus] = useState<'Lost' | 'Found'>('Lost')
   const [category, setCategory] = useState('Electronics')
   const [notice, setNotice] = useState('')
@@ -150,6 +151,17 @@ const [feedbackStatus, setFeedbackStatus] = useState('')
 
   // Claims and item-detail modal
   const [selectedItem, setSelectedItem] = useState<Item | null>(null)
+
+const [reporterContact, setReporterContact] = useState<{
+  itemId: string
+  value: string
+} | null>(null)
+
+const [loadingReporterContactItemId, setLoadingReporterContactItemId] =
+  useState<string | null>(null)
+
+const [contactLookupMessage, setContactLookupMessage] = useState('')
+
   const [fullScreenPhoto, setFullScreenPhoto] = useState<{
     url: string
     alt: string
@@ -502,6 +514,7 @@ useEffect(() => {
     setLocation('')
     setStatus('Lost')
     setCategory('Electronics')
+    setReportContact('')
     if (photoInputRef.current) photoInputRef.current.value = ''
   }
 
@@ -765,6 +778,48 @@ useEffect(() => {
     }
   }
 
+  async function loadReporterContact(item: Item) {
+    if (!isLoggedIn) {
+      openSignInScreen()
+      return
+    }
+  
+    const itemId = String(item.id)
+  
+    setLoadingReporterContactItemId(itemId)
+    setContactLookupMessage('')
+    setReporterContact(null)
+  
+    try {
+      const { data, error } = await supabase
+        .from('item_contacts')
+        .select('contact_value')
+        .eq('item_id', item.id)
+        .maybeSingle()
+  
+      if (error) throw error
+  
+      if (!data?.contact_value) {
+        setContactLookupMessage(
+          'The reporter has not added contact details for this listing yet.',
+        )
+        return
+      }
+  
+      setReporterContact({
+        itemId,
+        value: data.contact_value,
+      })
+    } catch (error) {
+      console.error('Could not load reporter contact:', error)
+      setContactLookupMessage(
+        'Could not load contact details. Please try again.',
+      )
+    } finally {
+      setLoadingReporterContactItemId(null)
+    }
+  }
+  
   async function markItemReturned(item: Item) {
     if (returningItemId !== null) return
 
@@ -945,6 +1000,35 @@ useEffect(() => {
       if (error) throw new Error(`Could not save report: ${error.message}`)
       if (!data) throw new Error('The report was submitted, but no item details were returned. Refresh the page to check it.')
 
+      
+      
+let contactSaved = true
+
+if (status === 'Lost') {
+  const contactValue = reportContact.trim()
+
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser()
+
+  if (userError || !userData.user) {
+    contactSaved = false
+    console.error('Could not identify reporter:', userError)
+  } else {
+    const { error: contactError } = await supabase
+      .from('item_contacts')
+      .insert({
+        item_id: data.id,
+        user_id: userData.user.id,
+        contact_value: contactValue,
+      })
+
+    if (contactError) {
+      contactSaved = false
+      console.error('Could not save reporter contact:', contactError.message)
+    }
+  }
+}
+
       const newItem = mapItemRow(data as ItemRow)
       setItems((currentItems) => [
         newItem,
@@ -952,7 +1036,13 @@ useEffect(() => {
       ])
       resetReportForm()
       setShowForm(false)
-      setNotice('Report saved successfully!')
+      
+setNotice(
+  status === 'Lost' && !contactSaved
+    ? 'Report saved, but contact details could not be saved. Please ask the campus team to help add them.'
+    : 'Report saved successfully!'
+)
+
     } catch (error) {
       console.error('Item report failed:', error)
 
@@ -1810,6 +1900,26 @@ useEffect(() => {
                   <option value="Found">I found this item</option>
                 </select>
               </label>
+
+{status === 'Lost' && (
+  <label htmlFor="report-contact">
+    Your contact (phone or email)
+    <input
+      id="report-contact"
+      type="text"
+      value={reportContact}
+      onChange={event => setReportContact(event.target.value)}
+      placeholder="e.g. 9876543210 or you@example.com"
+      maxLength={254}
+      autoComplete="email"
+      required
+    />
+    <small>
+      Shared with signed-in users viewing your lost-item report.
+    </small>
+  </label>
+)}
+
               <label>
   Category
   <select
@@ -2066,6 +2176,53 @@ onKeyDown={event => {
     </div>
   </div>
   </div>
+
+  {isLoggedIn &&
+  selectedItem.status === 'Lost' &&
+  selectedItem.reported_by !== currentUserId && (
+    <div className="reporter-contact-section">
+      <h3>Found this item?</h3>
+      <p>Contact the student who reported it lost.</p>
+
+      {reporterContact?.itemId === String(selectedItem.id) ? (
+        <div className="reporter-contact-result">
+          <p>{reporterContact.value}</p>
+
+          <a
+            className="contact-reporter-button"
+            href={
+              /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reporterContact.value)
+                ? `mailto:${reporterContact.value}`
+                : `tel:${reporterContact.value.replace(/[^\d+]/g, '')}`
+            }
+          >
+            {/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reporterContact.value)
+              ? 'Email reporter →'
+              : 'Call reporter →'}
+          </a>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="contact-reporter-button"
+          onClick={() => void loadReporterContact(selectedItem)}
+          disabled={
+            loadingReporterContactItemId === String(selectedItem.id)
+          }
+        >
+          {loadingReporterContactItemId === String(selectedItem.id)
+            ? 'Loading contact…'
+            : 'Contact reporter →'}
+        </button>
+      )}
+
+      {contactLookupMessage && (
+        <p className="contact-lookup-message" role="status">
+          {contactLookupMessage}
+        </p>
+      )}
+    </div>
+)}
 
 {isLoggedIn && selectedItem.status === 'Found' && selectedItem.reported_by === currentUserId && (
   <button
