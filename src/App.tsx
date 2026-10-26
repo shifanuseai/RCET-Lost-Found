@@ -269,22 +269,6 @@ const [feedbackStatus, setFeedbackStatus] = useState('')
           : null,
       )
     }
-
-    useEffect(() => {
-      if (!fullScreenPhoto) return
-    
-      const handlePhotoEscape = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') {
-          setFullScreenPhoto(null)
-        }
-      }
-    
-      window.addEventListener('keydown', handlePhotoEscape)
-    
-      return () => {
-        window.removeEventListener('keydown', handlePhotoEscape)
-      }
-    }, [fullScreenPhoto])
     
     void loadItems()
     return () => {
@@ -340,6 +324,22 @@ const [feedbackStatus, setFeedbackStatus] = useState('')
       cancelled = true
     }
   }, [sessionChecked, isLoggedIn])
+
+  useEffect(() => {
+    if (!fullScreenPhoto) return
+
+    const handlePhotoEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setFullScreenPhoto(null)
+      }
+    }
+
+    window.addEventListener('keydown', handlePhotoEscape)
+
+    return () => {
+      window.removeEventListener('keydown', handlePhotoEscape)
+    }
+  }, [fullScreenPhoto])
 
   // Keep the notification list current while this user is signed in.
   // Realtime events are filtered to the active user's rows; RLS remains the
